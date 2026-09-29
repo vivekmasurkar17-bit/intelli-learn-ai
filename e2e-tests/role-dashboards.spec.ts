@@ -9,6 +9,9 @@ test("student workspace shows only the assigned navigation", async ({ page }) =>
   await expect(page.getByRole("combobox")).not.toBeVisible();
   await expect(page.getByRole("button", { name: "Applications", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "My classes", exact: true })).not.toBeVisible();
+  await expect(page.getByRole("complementary")).toHaveCSS("position", "fixed");
+  await expect(page.getByRole("complementary")).toHaveCSS("overflow-y", "auto");
+  await expect(page.getByRole("main")).toHaveCSS("overflow-y", "auto");
 
   await page.getByRole("button", { name: /See improvement plan/ }).click();
   await expect(page.getByRole("dialog", { name: "Improvement Plan" })).toBeVisible();
