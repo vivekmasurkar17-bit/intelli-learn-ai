@@ -10,6 +10,7 @@ import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
 import { ReadinessSuite } from "@/components/readiness-suite";
+import { NotificationsPopover } from "@/components/notifications-popover";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import {
@@ -17,7 +18,6 @@ import {
   ArrowUpRight,
   Award,
   BarChart3,
-  Bell,
   BookOpen,
   BriefcaseBusiness,
   Building2,
@@ -244,7 +244,7 @@ function Topbar({ role, onMenu, displayName, onProfile, onLogout }: { role: Role
       <div className="flex items-center gap-2 sm:gap-4">
         <span aria-label="Active role" className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-700">Role: {role}</span>
         <div className="relative hidden w-52 lg:block"><Search className="absolute left-3 top-2.5 size-4 text-slate-400" /><input aria-label="Search" placeholder="Search anything..." className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white" /></div>
-        <button aria-label="Notifications" className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><Bell className="size-[19px]" /><span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-blue-500 ring-2 ring-white" /></button>
+        <NotificationsPopover />
         <div className="hidden h-6 w-px bg-slate-200 sm:block" />
         <DropdownMenu><DropdownMenuTrigger asChild><button aria-label="Open user menu" className="flex items-center gap-2 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100"><div className="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">{initials}</div><span className="hidden max-w-32 truncate text-sm font-semibold text-slate-700 md:block">{displayName}</span><ChevronDown className="hidden size-4 text-slate-400 md:block" /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 p-2"><DropdownMenuLabel className="px-3 py-2"><p className="font-bold text-slate-900">{displayName}</p><p className="mt-1 text-xs font-normal text-slate-500">{role} account</p></DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={onProfile} className="rounded-xl px-3 py-2.5"><UserRound className="size-4" /> Profile Settings</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout} className="rounded-xl px-3 py-2.5 text-red-600 focus:text-red-700"><ArrowUpRight className="size-4 rotate-90" /> Logout</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
       </div>
