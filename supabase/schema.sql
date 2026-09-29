@@ -1,0 +1,107 @@
+create extension if not exists "uuid-ossp";
+
+create type public.app_role as enum ('student', 'teacher', 'placement_officer', 'recruiter', 'admin');
+
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null,
+  email text not null,
+  role public.app_role not null default 'student',
+  avatar_url text,
+  department text,
+  academic_year text,
+  current_semester integer check (current_semester between 1 and 12),
+  cgpa numeric(4,2) check (cgpa between 0 and 10),
+  skills text[] not null default '{}',
+  interests text[] not null default '{}',
+  career_goals text,
+  resume_url text,
+  github_url text,
+  leetcode_url text,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create table public.semesters (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  semester_number integer not null check (semester_number between 1 and 12),
+  academic_year text not null,
+  sgpa numeric(4,2) check (sgpa between 0 and 10),
+  attendance_percentage numeric(5,2) check (attendance_percentage between 0 and 100),
+  created_at timestamptz not null default timezone('utc', now()),
+  unique(student_id, semester_number, academic_year)
+);
+
+create table public.subject_records (
+  id uuid primary key default uuid_generate_v4(),
+  semester_id uuid not null references public.semesters(id) on delete cascade,
+  subject_code text not null,
+  subject_name text not null,
+  marks numeric(5,2) check (marks between 0 and 100),
+  attendance_percentage numeric(5,2) check (attendance_percentage between 0 and 100),
+  grade text,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+create table public.certifications (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  name text not null,
+  issuer text,
+  issued_on date,
+  credential_url text,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+create table public.projects (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null,
+  description text,
+  technologies text[] not null default '{}',
+  project_url text,
+  started_on date,
+  completed_on date,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+create table public.internships (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  company_name text not null,
+  role_title text,
+  start_date date,
+  end_date date,
+  description text,
+  certificate_url text,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+alter table public.profiles enable row level security;
+alter table public.semesters enable row level security;
+alter table public.subject_records enable row level security;
+alter table public.certifications enable row level security;
+alter table public.projects enable row level security;
+alter table public.internships enable row level security;
+
+create policy "Users can view their own profile" on public.profiles for select using (auth.uid() = id);
+create policy "Users can update their own profile" on public.profiles for update using (auth.uid() = id);
+create policy "Users can view their own semesters" on public.semesters for select using (auth.uid() = student_id);
+create policy "Users can manage their own semesters" on public.semesters for all using (auth.uid() = student_id) with check (auth.uid() = student_id);
+create policy "Users can view their own subject records" on public.subject_records for select using (exists (select 1 from public.semesters where semesters.id = subject_records.semester_id and semesters.student_id = auth.uid()));
+create policy "Users can manage their own subject records" on public.subject_records for all using (exists (select 1 from public.semesters where semesters.id = subject_records.semester_id and semesters.student_id = auth.uid())) with check (exists (select 1 from public.semesters where semesters.id = subject_records.semester_id and semesters.student_id = auth.uid()));
+create policy "Users can manage their own certifications" on public.certifications for all using (auth.uid() = student_id) with check (auth.uid() = student_id);
+create policy "Users can manage their own projects" on public.projects for all using (auth.uid() = student_id) with check (auth.uid() = student_id);
+create policy "Users can manage their own internships" on public.internships for all using (auth.uid() = student_id) with check (auth.uid() = student_id);
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, full_name, email)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', 'New learner'), new.email);
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();

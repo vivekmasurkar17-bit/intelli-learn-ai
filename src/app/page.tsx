@@ -1,12 +1,276 @@
-import { MadeWithDyad } from "@/components/made-with-dyad";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import {
+  Activity,
+  ArrowUpRight,
+  Award,
+  BarChart3,
+  Bell,
+  BookOpen,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  CircleHelp,
+  ClipboardCheck,
+  Code2,
+  ExternalLink,
+  FileText,
+  Github,
+  GraduationCap,
+  LayoutDashboard,
+  Menu,
+  Plus,
+  Save,
+  Search,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  TrendingUp,
+  UserCog,
+  UserRound,
+  UsersRound,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
+type View = "overview" | "profile";
+
+type NavItem = {
+  label: string;
+  icon: LucideIcon;
+  view?: View;
+};
+
+const roleItems: Record<Role, NavItem[]> = {
+  Student: [
+    { label: "Overview", icon: LayoutDashboard, view: "overview" },
+    { label: "My profile", icon: UserRound, view: "profile" },
+    { label: "Learning plan", icon: BookOpen },
+    { label: "Career readiness", icon: Target },
+    { label: "Applications", icon: BriefcaseBusiness },
+  ],
+  Teacher: [
+    { label: "Overview", icon: LayoutDashboard, view: "overview" },
+    { label: "My classes", icon: BookOpen },
+    { label: "Assignments", icon: ClipboardCheck },
+    { label: "Student progress", icon: TrendingUp },
+    { label: "Resources", icon: FileText },
+  ],
+  "Placement Officer": [
+    { label: "Overview", icon: LayoutDashboard, view: "overview" },
+    { label: "Student pool", icon: UsersRound },
+    { label: "Placement drives", icon: BriefcaseBusiness },
+    { label: "Readiness insights", icon: BarChart3 },
+    { label: "Partner companies", icon: Building2 },
+  ],
+  Recruiter: [
+    { label: "Overview", icon: LayoutDashboard, view: "overview" },
+    { label: "Talent search", icon: Search },
+    { label: "Open roles", icon: BriefcaseBusiness },
+    { label: "Shortlisted", icon: CheckCircle2 },
+    { label: "Campus visits", icon: CalendarDays },
+  ],
+  Admin: [
+    { label: "Overview", icon: LayoutDashboard, view: "overview" },
+    { label: "User directory", icon: UsersRound },
+    { label: "Role management", icon: UserCog },
+    { label: "Reports", icon: BarChart3 },
+    { label: "System settings", icon: Settings },
+  ],
+};
+
+const roleDescriptions: Record<Role, string> = {
+  Student: "Your learning command center",
+  Teacher: "Keep your cohorts moving forward",
+  "Placement Officer": "Connect talent with opportunity",
+  Recruiter: "Discover your next great hire",
+  Admin: "Keep IntelliLearn running smoothly",
+};
+
+const metrics = [
+  { label: "Profile completion", value: "82%", detail: "+12% this month", icon: UserRound, tone: "blue" },
+  { label: "Current CGPA", value: "8.74", detail: "Top 12% of your batch", icon: TrendingUp, tone: "violet" },
+  { label: "Learning streak", value: "14 days", detail: "Personal best: 21 days", icon: Activity, tone: "amber" },
+  { label: "Skills verified", value: "08", detail: "2 assessments due", icon: Award, tone: "emerald" },
+];
+
+const subjects = [
+  { name: "Data Structures & Algorithms", code: "CS301", score: 92, attendance: 96, color: "bg-blue-500" },
+  { name: "Database Management Systems", code: "CS302", score: 88, attendance: 91, color: "bg-violet-500" },
+  { name: "Operating Systems", code: "CS303", score: 84, attendance: 87, color: "bg-amber-500" },
+  { name: "Machine Learning Foundations", code: "AI201", score: 90, attendance: 94, color: "bg-emerald-500" },
+];
+
+const recentActivity = [
+  { title: "Completed SQL assessment", caption: "Database Management Systems", time: "Today, 10:42 AM", icon: CheckCircle2, tone: "text-emerald-600 bg-emerald-50" },
+  { title: "Added a new certification", caption: "Google Data Analytics · Coursera", time: "Yesterday, 4:18 PM", icon: Award, tone: "text-amber-600 bg-amber-50" },
+  { title: "Saved a career goal", caption: "Become a Machine Learning Engineer", time: "Monday, 9:30 AM", icon: Target, tone: "text-violet-600 bg-violet-50" },
+];
+
+const profileDefaults = {
+  firstName: "Aarav",
+  lastName: "Sharma",
+  email: "aarav.sharma@university.edu",
+  department: "Computer Science & Engineering",
+  year: "3rd Year",
+  semester: "Semester 6",
+  cgpa: "8.74",
+  skills: "Python, SQL, React, Machine Learning",
+  interests: "Applied AI, product design, open source",
+  goals: "Become a Machine Learning Engineer at a mission-driven company.",
+  resume: "https://drive.google.com/aarav-resume",
+  github: "github.com/aarav-sharma",
+  leetcode: "leetcode.com/aaravcodes",
+};
+
+type ProfileValues = typeof profileDefaults;
+
+function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="grid grid-rows-[1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-1 items-center sm:items-start">
-        <h1>Blank page</h1>
-      </main>
-      <MadeWithDyad />
+    <div className="flex items-center gap-3">
+      <div className="relative flex size-10 items-center justify-center rounded-xl bg-blue-500 text-white shadow-lg shadow-blue-950/25">
+        <BookOpen className="size-[19px]" strokeWidth={2.4} />
+        <Sparkles className="absolute -right-1 -top-1 size-3.5 text-blue-200" fill="currentColor" />
+      </div>
+      {!compact && (
+        <div>
+          <p className="text-[15px] font-bold tracking-tight text-white">IntelliLearn<span className="text-blue-400"> AI</span></p>
+          <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">Learn with intent</p>
+        </div>
+      )}
     </div>
   );
+}
+
+function Sidebar({
+  role,
+  activeView,
+  onRoleChange,
+  onNavigate,
+  isOpen,
+  onClose,
+}: {
+  role: Role;
+  activeView: View;
+  onRoleChange: (role: Role) => void;
+  onNavigate: (view: View) => void;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      {isOpen && <button aria-label="Close navigation" className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" onClick={onClose} />}
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[272px] flex-col bg-slate-950 px-4 py-5 text-white transition-transform duration-300 lg:static lg:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center justify-between px-2">
+          <Logo />
+          <button aria-label="Close navigation" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white lg:hidden"><X className="size-5" /></button>
+        </div>
+
+        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+          <div className="mb-2 flex items-center justify-between px-1">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Workspace view</span>
+            <ShieldCheck className="size-3.5 text-blue-400" />
+          </div>
+          <div className="relative">
+            <select value={role} onChange={(event) => onRoleChange(event.target.value as Role)} className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 pr-9 text-sm font-semibold text-slate-100 outline-none transition focus:border-blue-400">
+              {(Object.keys(roleItems) as Role[]).map((roleOption) => <option key={roleOption}>{roleOption}</option>)}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-3 size-4 text-slate-500" />
+          </div>
+          <p className="px-1 pt-2 text-xs leading-relaxed text-slate-500">Preview role-based navigation instantly.</p>
+        </div>
+
+        <nav className="mt-8 flex-1 space-y-1" aria-label="Primary navigation">
+          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>
+          {roleItems[role].map(({ label, icon: Icon, view }) => {
+            const isActive = view === activeView;
+            return (
+              <button key={label} onClick={() => view && onNavigate(view)} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${isActive ? "bg-blue-500 text-white shadow-lg shadow-blue-950/25" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"}`}>
+                <Icon className={`size-[18px] ${isActive ? "text-blue-100" : "text-slate-500 group-hover:text-slate-300"}`} />
+                <span>{label}</span>
+                {isActive && <span className="ml-auto size-1.5 rounded-full bg-white" />}
+              </button>
+            );
+          })}
+          <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Support</p>
+          <a href="mailto:help@intellilearn.ai" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-slate-900 hover:text-slate-100"><CircleHelp className="size-[18px] text-slate-500" /> Help center</a>
+          <a href="/role-management" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-slate-900 hover:text-slate-100"><Settings className="size-[18px] text-slate-500" /> Manage access</a>
+        </nav>
+
+        <div className="border-t border-slate-800 pt-4">
+          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+            <div className="flex size-9 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-300">AS</div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-200">Aarav Sharma</p><p className="text-xs text-slate-500">Student account</p></div>
+            <button aria-label="Sign out" className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white"><ArrowUpRight className="size-4" /></button>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
+  return (
+    <header className="flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
+      <div className="flex items-center gap-3">
+        <button aria-label="Open navigation" onClick={onMenu} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden"><Menu className="size-5" /></button>
+        <div className="hidden items-center gap-2 text-sm text-slate-400 sm:flex"><span>Workspace</span><span className="text-slate-300">/</span><span className="font-medium text-slate-700">{role} dashboard</span></div>
+        <p className="text-sm font-semibold text-slate-800 sm:hidden">{role} dashboard</p>
+      </div>
+      <div className="flex items-center gap-2 sm:gap-4">
+        <div className="relative hidden w-52 lg:block"><Search className="absolute left-3 top-2.5 size-4 text-slate-400" /><input aria-label="Search" placeholder="Search anything..." className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white" /></div>
+        <button aria-label="Notifications" className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><Bell className="size-[19px]" /><span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-blue-500 ring-2 ring-white" /></button>
+        <div className="hidden h-6 w-px bg-slate-200 sm:block" />
+        <button className="flex items-center gap-2 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100"><div className="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">AS</div><span className="hidden text-sm font-semibold text-slate-700 md:block">Aarav Sharma</span><ChevronDown className="hidden size-4 text-slate-400 md:block" /></button>
+      </div>
+    </header>
+  );
+}
+
+function MetricCard({ metric }: { metric: typeof metrics[number] }) {
+  const colorMap = { blue: "bg-blue-50 text-blue-600", violet: "bg-violet-50 text-violet-600", amber: "bg-amber-50 text-amber-600", emerald: "bg-emerald-50 text-emerald-600" };
+  return <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-start justify-between"><div className={`flex size-10 items-center justify-center rounded-xl ${colorMap[metric.tone as keyof typeof colorMap]}`}><metric.icon className="size-5" /></div><ArrowUpRight className="size-4 text-slate-300" /></div><p className="mt-5 text-2xl font-bold tracking-tight text-slate-900">{metric.value}</p><p className="mt-1 text-sm font-medium text-slate-600">{metric.label}</p><p className="mt-2 text-xs font-medium text-emerald-600">{metric.detail}</p></div>;
+}
+
+function Overview({ role, onProfile }: { role: Role; onProfile: () => void }) {
+  const isStudent = role === "Student";
+  return <div className="space-y-6 pb-10">
+    <section className="relative overflow-hidden rounded-2xl bg-slate-950 px-6 py-7 text-white shadow-xl shadow-slate-200/50 md:px-8 md:py-8">
+      <div className="absolute right-[-34px] top-[-52px] size-56 rounded-full border-[28px] border-blue-500/10" /><div className="absolute bottom-[-80px] right-28 size-48 rounded-full border-[20px] border-indigo-400/10" />
+      <div className="relative max-w-2xl"><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1.5 text-[11px] font-semibold text-blue-200"><Sparkles className="size-3.5" /> Personalized insight</div><h1 className="text-2xl font-bold tracking-tight md:text-3xl">Good morning, Aarav <span className="text-blue-400">✦</span></h1><p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">{isStudent ? "You’re building strong momentum. Your profile is almost ready for the next opportunity — complete two more sections to stand out." : roleDescriptions[role] + ". Your workspace is ready with the latest activity and insights."}</p><div className="mt-6 flex flex-wrap gap-3"><Button onClick={onProfile} className="h-10 rounded-xl bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-400"><UserRound className="size-4" /> Update profile</Button><Button variant="outline" className="h-10 rounded-xl border-slate-700 bg-transparent px-4 text-sm font-semibold text-slate-200 hover:bg-slate-800 hover:text-white">View recommendations <ArrowUpRight className="size-4" /></Button></div></div>
+    </section>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((metric) => <MetricCard key={metric.label} metric={metric} />)}</div>
+    <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="flex items-start justify-between"><div><div className="flex items-center gap-2"><h2 className="text-base font-bold text-slate-900">Academic performance</h2><span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">On track</span></div><p className="mt-1 text-sm text-slate-500">Semester 6 · Computer Science & Engineering</p></div><button className="flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700">Full report <ArrowUpRight className="size-3.5" /></button></div><div className="mt-6 grid gap-6 sm:grid-cols-[150px_1fr] sm:items-center"><div className="relative mx-auto flex size-32 items-center justify-center rounded-full" style={{ background: "conic-gradient(#2563eb 0deg 315deg, #e8eef8 315deg 360deg)" }}><div className="flex size-[104px] flex-col items-center justify-center rounded-full bg-white"><span className="text-3xl font-bold tracking-tight text-slate-900">8.74</span><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">CGPA</span></div></div><div className="space-y-4">{subjects.slice(0, 3).map((subject) => <div key={subject.code}><div className="mb-1.5 flex items-center justify-between text-xs"><span className="font-semibold text-slate-700">{subject.name}</span><span className="font-bold text-slate-900">{subject.score}%</span></div><div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${subject.color}`} style={{ width: `${subject.score}%` }} /></div></div>)}</div></div></section>
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="flex items-start justify-between"><div><h2 className="text-base font-bold text-slate-900">Recent activity</h2><p className="mt-1 text-sm text-slate-500">Your latest progress updates</p></div><button className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"><ArrowUpRight className="size-4" /></button></div><div className="mt-5 space-y-5">{recentActivity.map((item) => <div key={item.title} className="flex gap-3"><div className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${item.tone}`}><item.icon className="size-4" /></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold text-slate-800">{item.title}</p><p className="mt-0.5 truncate text-xs text-slate-500">{item.caption}</p><p className="mt-1.5 text-[10px] font-medium text-slate-400">{item.time}</p></div></div>)}</div><button className="mt-5 w-full rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-50">View all activity</button></section>
+    </div>
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-bold text-slate-900">Your semester at a glance</h2><p className="mt-1 text-sm text-slate-500">Subject performance and attendance for the current term.</p></div><button className="flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700">Export report <ExternalLink className="size-3.5" /></button></div><div className="mt-5 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400"><th className="pb-3 font-bold">Subject</th><th className="pb-3 font-bold">Code</th><th className="pb-3 font-bold">Score</th><th className="pb-3 font-bold">Attendance</th><th className="pb-3 font-bold">Status</th></tr></thead><tbody>{subjects.map((subject) => <tr key={subject.code} className="border-b border-slate-50 last:border-0"><td className="py-4 font-semibold text-slate-800">{subject.name}</td><td className="py-4 font-medium text-slate-500">{subject.code}</td><td className="py-4 font-bold text-slate-800">{subject.score}%</td><td className="py-4 font-medium text-slate-600">{subject.attendance}%</td><td className="py-4"><span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><span className="size-1.5 rounded-full bg-emerald-500" />Good standing</span></td></tr>)}</tbody></table></div></section>
+  </div>;
+}
+
+function Field({ label, name, register, type = "text", placeholder }: { label: string; name: keyof ProfileValues; register: ReturnType<typeof useForm<ProfileValues>>["register"]; type?: string; placeholder?: string }) {
+  return <label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">{label}</span><input type={type} placeholder={placeholder} {...register(name)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>;
+}
+
+function ProfileWorkspace() {
+  const [saved, setSaved] = useState(false);
+  const { register, handleSubmit } = useForm<ProfileValues>({ defaultValues: profileDefaults });
+  const onSubmit = () => { setSaved(true); window.setTimeout(() => setSaved(false), 2800); };
+  return <div className="space-y-6 pb-10"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><div className="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-600"><UserRound className="size-3.5" /> Student profile</div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile management</h1><p className="mt-1.5 text-sm text-slate-500">Keep your academic identity current so IntelliLearn can personalize your next step.</p></div><div className="flex items-center gap-3"><span className="hidden text-xs font-medium text-slate-400 sm:block">Last saved 2 minutes ago</span><Button onClick={handleSubmit(onSubmit)} className="h-10 rounded-xl bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600"><Save className="size-4" /> Save changes</Button></div></div>{saved && <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"><CheckCircle2 className="size-4" /> Your profile changes have been saved successfully.</div>}<form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 xl:grid-cols-[1fr_330px]"><div className="space-y-6"><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-6 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><UserRound className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">Personal details</h2><p className="text-xs text-slate-500">Your core profile information.</p></div></div><div className="grid gap-4 sm:grid-cols-2"><Field label="First name" name="firstName" register={register} /><Field label="Last name" name="lastName" register={register} /><Field label="University email" name="email" register={register} type="email" /><Field label="Department" name="department" register={register} /></div></section><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-6 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><GraduationCap className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">Academic record</h2><p className="text-xs text-slate-500">Help us understand your current progress.</p></div></div><div className="grid gap-4 sm:grid-cols-3"><Field label="Academic year" name="year" register={register} /><Field label="Current semester" name="semester" register={register} /><Field label="CGPA" name="cgpa" register={register} /></div></section><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-6 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Target className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">Your direction</h2><p className="text-xs text-slate-500">Shape the recommendations you receive.</p></div></div><div className="space-y-4"><Field label="Skills" name="skills" register={register} /><Field label="Interests" name="interests" register={register} /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">Career goal</span><textarea {...register("goals")} rows={3} className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label></div></section></div><div className="space-y-6"><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30"><div className="flex items-center gap-3"><div className="flex size-11 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">AS</div><div><h2 className="text-sm font-bold text-slate-900">Aarav Sharma</h2><p className="mt-0.5 text-xs text-slate-500">Student · Class of 2026</p></div></div><div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-2 flex items-center justify-between text-xs"><span className="font-semibold text-slate-600">Profile strength</span><span className="font-bold text-blue-600">82%</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-[82%] rounded-full bg-blue-500" /></div><p className="mt-3 text-xs leading-relaxed text-slate-500">Add a certification and one project to reach an excellent profile.</p></div></section><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30"><div className="mb-5 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><ExternalLink className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">External profiles</h2><p className="text-xs text-slate-500">Let opportunities find you.</p></div></div><div className="space-y-4"><Field label="Resume URL" name="resume" register={register} type="url" /><div className="relative"><Github className="absolute left-3.5 top-[34px] size-4 text-slate-400" /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">GitHub</span><input {...register("github")} className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label></div><div className="relative"><Code2 className="absolute left-3.5 top-[34px] size-4 text-slate-400" /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">LeetCode</span><input {...register("leetcode")} className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label></div></div></section><button type="button" className="flex w-full items-center justify-between rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-left transition hover:border-blue-300 hover:bg-blue-50"><span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm"><Plus className="size-4" /></span><span><span className="block text-sm font-bold text-slate-700">Add certifications</span><span className="mt-0.5 block text-xs text-slate-500">Showcase what you’ve earned.</span></span></span><ArrowUpRight className="size-4 text-slate-400" /></button></div></form></div>;
+}
+
+export default function Home() {
+  const [role, setRole] = useState<Role>("Student");
+  const [activeView, setActiveView] = useState<View>("overview");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const handleRoleChange = (nextRole: Role) => { setRole(nextRole); setActiveView("overview"); };
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <Overview role={role} onProfile={() => setActiveView("profile")} /> : <ProfileWorkspace />}</div></main></div></div>;
 }
