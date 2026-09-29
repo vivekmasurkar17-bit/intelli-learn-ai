@@ -123,3 +123,23 @@ alter table public.ai_student_memory enable row level security;
 
 create policy "Users can view their own AI learning memory" on public.ai_student_memory for select using (auth.uid() = student_id);
 create policy "Users can add to their own AI learning memory" on public.ai_student_memory for insert with check (auth.uid() = student_id);
+
+
+create table public.interview_scorecards (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  interview_type text not null default 'AI mock interview',
+  overall_score numeric(5,2) not null check (overall_score between 0 and 100),
+  clarity_score numeric(5,2) not null check (clarity_score between 0 and 100),
+  technical_accuracy numeric(5,2) not null check (technical_accuracy between 0 and 100),
+  improvement_areas text[] not null default '{}',
+  transcript jsonb not null default '[]'::jsonb,
+  completed_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+alter table public.interview_scorecards enable row level security;
+
+create policy "Students can view their own interview scorecards" on public.interview_scorecards for select using (auth.uid() = student_id);
+create policy "Students can save their own interview scorecards" on public.interview_scorecards for insert with check (auth.uid() = student_id);
+create policy "Placement roles can view interview scorecards" on public.interview_scorecards for select using (exists (select 1 from public.profiles where profiles.id = auth.uid() and profiles.role in ('placement_officer', 'recruiter', 'admin')));

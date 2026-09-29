@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ScorecardSnapshot } from "@/components/readiness-suite";
 import {
   Activity,
   ArrowUpRight,
@@ -96,7 +97,7 @@ function AdminDashboard() {
 export function RoleDashboard({ role, onProfile, onLearning }: { role: Role; onProfile: () => void; onLearning: () => void }) {
   if (role === "Student") return <StudentDashboard onProfile={onProfile} onLearning={onLearning} />;
   if (role === "Teacher") return <TeacherDashboard />;
-  if (role === "Placement Officer") return <PlacementDashboard />;
-  if (role === "Recruiter") return <RecruiterDashboard />;
+  if (role === "Placement Officer") return <div className="space-y-6"><PlacementDashboard /><ScorecardSnapshot audience="Placement Officers" /></div>;
+  if (role === "Recruiter") return <div className="space-y-6"><RecruiterDashboard /><ScorecardSnapshot audience="Recruiters" /></div>;
   return <AdminDashboard />;
 }

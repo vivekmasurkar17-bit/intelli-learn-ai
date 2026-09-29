@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
 import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
+import { ReadinessSuite } from "@/components/readiness-suite";
 import { hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
 import {
   Activity,
@@ -45,7 +46,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses";
+type View = "overview" | "profile" | "courses" | "readiness";
 
 type NavItem = {
   label: string;
@@ -58,7 +59,7 @@ const roleItems: Record<Role, NavItem[]> = {
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
     { label: "My profile", icon: UserRound, view: "profile" },
     { label: "Learning plan", icon: BookOpen, view: "courses" },
-    { label: "Career readiness", icon: Target },
+    { label: "Career readiness", icon: Target, view: "readiness" },
     { label: "Applications", icon: BriefcaseBusiness },
   ],
   Teacher: [
@@ -331,5 +332,5 @@ export default function Home() {
     window.setTimeout(() => setProfileSaved(false), 2800);
   };
 
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} /> : <LearningModule />}</div></main></div></div>;
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} /> : activeView === "courses" ? <LearningModule /> : <ReadinessSuite />}</div></main></div></div>;
 }
