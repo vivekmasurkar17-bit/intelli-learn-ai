@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { loginAsDemo } from "./fixtures/demo-auth";
 
 test("role switcher opens the correct dashboard and navigation", async ({ page }) => {
-  await page.goto("/");
+  await loginAsDemo(page);
 
   const roleSwitcher = page.getByRole("combobox", { name: "Role switcher" });
   await expect(roleSwitcher).toHaveValue("Student");

@@ -8,9 +8,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
 import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
+import { ApplicationsView } from "@/components/applications-view";
 import { ReadinessSuite } from "@/components/readiness-suite";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { clearStoredSession, getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
 import {
   Activity,
   ArrowUpRight,
@@ -49,7 +50,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses" | "readiness";
+type View = "overview" | "profile" | "courses" | "readiness" | "applications";
 
 type NavItem = {
   label: string;
@@ -63,7 +64,7 @@ const roleItems: Record<Role, NavItem[]> = {
     { label: "My profile", icon: UserRound, view: "profile" },
     { label: "Learning plan", icon: BookOpen, view: "courses" },
     { label: "Career readiness", icon: Target, view: "readiness" },
-    { label: "Applications", icon: BriefcaseBusiness },
+    { label: "Applications", icon: BriefcaseBusiness, view: "applications" },
   ],
   Teacher: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
@@ -182,6 +183,7 @@ function Sidebar({
   onRoleChange,
   onNavigate,
   displayName,
+  roleSwitcherEnabled,
   isOpen,
   onClose,
 }: {
@@ -190,6 +192,7 @@ function Sidebar({
   onRoleChange: (role: Role) => void;
   onNavigate: (view: View) => void;
   displayName: string;
+  roleSwitcherEnabled: boolean;
   isOpen: boolean;
   onClose: () => void;
 }) {
@@ -202,7 +205,7 @@ function Sidebar({
           <button aria-label="Close navigation" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white lg:hidden"><X className="size-5" /></button>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+        <div className={`${roleSwitcherEnabled ? "" : "hidden"} mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-3`}>
           <div className="mb-2 flex items-center justify-between px-1">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Workspace view</span>
             <ShieldCheck className="size-3.5 text-blue-400" />
@@ -245,7 +248,7 @@ function Sidebar({
   );
 }
 
-function Topbar({ role, onRoleChange, onMenu, displayName, onProfile, onSwitchRole, onLogout }: { role: Role; onRoleChange: (role: Role) => void; onMenu: () => void; displayName: string; onProfile: () => void; onSwitchRole: () => void; onLogout: () => void }) {
+function Topbar({ role, onRoleChange, onMenu, displayName, roleSwitcherEnabled, onProfile, onSwitchRole, onLogout }: { role: Role; onRoleChange: (role: Role) => void; onMenu: () => void; displayName: string; roleSwitcherEnabled: boolean; onProfile: () => void; onSwitchRole: () => void; onLogout: () => void }) {
   const initials = profileInitials(displayName);
   return (
     <header className="flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
@@ -255,11 +258,11 @@ function Topbar({ role, onRoleChange, onMenu, displayName, onProfile, onSwitchRo
         <p className="text-sm font-semibold text-slate-800 sm:hidden">{role} dashboard</p>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:px-3"><span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 sm:inline">Role</span><select aria-label="Role switcher" value={role} onChange={(event) => onRoleChange(event.target.value as Role)} className="max-w-[118px] bg-transparent text-xs font-bold text-slate-700 outline-none sm:max-w-none"><option>Student</option><option>Teacher</option><option>Placement Officer</option><option>Recruiter</option><option>Admin</option></select></label>
+        <label className={`${roleSwitcherEnabled ? "flex" : "hidden"} items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:px-3`}><span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 sm:inline">Role</span><select aria-label="Role switcher" value={role} onChange={(event) => onRoleChange(event.target.value as Role)} className="max-w-[118px] bg-transparent text-xs font-bold text-slate-700 outline-none sm:max-w-none"><option>Student</option><option>Teacher</option><option>Placement Officer</option><option>Recruiter</option><option>Admin</option></select></label>
         <div className="relative hidden w-52 lg:block"><Search className="absolute left-3 top-2.5 size-4 text-slate-400" /><input aria-label="Search" placeholder="Search anything..." className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white" /></div>
         <button aria-label="Notifications" className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><Bell className="size-[19px]" /><span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-blue-500 ring-2 ring-white" /></button>
         <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-        <DropdownMenu><DropdownMenuTrigger asChild><button aria-label="Open user menu" className="flex items-center gap-2 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100"><div className="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">{initials}</div><span className="hidden max-w-32 truncate text-sm font-semibold text-slate-700 md:block">{displayName}</span><ChevronDown className="hidden size-4 text-slate-400 md:block" /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 p-2"><DropdownMenuLabel className="px-3 py-2"><p className="font-bold text-slate-900">{displayName}</p><p className="mt-1 text-xs font-normal text-slate-500">{role} account</p></DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={onProfile} className="rounded-xl px-3 py-2.5"><UserRound className="size-4" /> Profile Settings</DropdownMenuItem><DropdownMenuItem onSelect={onSwitchRole} className="rounded-xl px-3 py-2.5"><ShieldCheck className="size-4" /> Switch Role</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout} className="rounded-xl px-3 py-2.5 text-red-600 focus:text-red-700"><ArrowUpRight className="size-4 rotate-90" /> Logout</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+        <DropdownMenu><DropdownMenuTrigger asChild><button aria-label="Open user menu" className="flex items-center gap-2 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100"><div className="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">{initials}</div><span className="hidden max-w-32 truncate text-sm font-semibold text-slate-700 md:block">{displayName}</span><ChevronDown className="hidden size-4 text-slate-400 md:block" /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 p-2"><DropdownMenuLabel className="px-3 py-2"><p className="font-bold text-slate-900">{displayName}</p><p className="mt-1 text-xs font-normal text-slate-500">{role} account</p></DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={onProfile} className="rounded-xl px-3 py-2.5"><UserRound className="size-4" /> Profile Settings</DropdownMenuItem>{roleSwitcherEnabled && <DropdownMenuItem onSelect={onSwitchRole} className="rounded-xl px-3 py-2.5"><ShieldCheck className="size-4" /> Switch Role</DropdownMenuItem>}<DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout} className="rounded-xl px-3 py-2.5 text-red-600 focus:text-red-700"><ArrowUpRight className="size-4 rotate-90" /> Logout</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
       </div>
     </header>
   );
@@ -298,7 +301,7 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
-  const [role, setRole] = useState<Role>(() => roleFromValue(getStoredSession()?.user.user_metadata?.role));
+  const [role, setRole] = useState<Role>(() => roleFromValue(getStoredSession()?.user.user_metadata?.role ?? getDemoRole()));
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<ControlledProfileValues>(profileDefaults);
@@ -307,9 +310,10 @@ export default function Home() {
   const [profileErrors, setProfileErrors] = useState<Partial<Record<keyof ControlledProfileValues, boolean>>>({});
   const [profileRemoteHydrated, setProfileRemoteHydrated] = useState(false);
   const session = getStoredSession();
+  const demoRole = getDemoRole();
   const profilePath = session ? `profiles?id=eq.${encodeURIComponent(session.user.id)}&select=*` : "";
   const profileQuery = useSupabaseQuery<DbProfile[]>(profilePath, [], { enabled: Boolean(session), intervalMs: 12000 });
-  const isDemoMode = !session;
+  const isDemoMode = Boolean(demoRole) || !session;
   const assignedRole = roleFromValue(profileQuery.data[0]?.role ?? session?.user.user_metadata?.role);
   const currentDisplayName = displayName(profile);
 
@@ -411,5 +415,5 @@ export default function Home() {
     window.setTimeout(() => document.querySelector<HTMLSelectElement>('[aria-label="Role switcher"]')?.focus(), 0);
   };
 
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onSwitchRole={focusRoleSwitcher} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule /> : <ReadinessSuite />}</div></main></div></div>;
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} roleSwitcherEnabled={isDemoMode} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} roleSwitcherEnabled={isDemoMode} onProfile={() => setActiveView("profile")} onSwitchRole={focusRoleSwitcher} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule /> : activeView === "readiness" ? <ReadinessSuite /> : <ApplicationsView />}</div></main></div></div>;
 }

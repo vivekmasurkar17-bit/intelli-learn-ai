@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { loginAsDemo } from "./fixtures/demo-auth";
 
 test("student can update and save their academic profile", async ({ page }) => {
-  await page.goto("/");
+  await loginAsDemo(page);
 
   await expect(page.getByRole("heading", { name: "Good morning, Aarav Sharma" })).toBeVisible();
   await page.getByRole("button", { name: "Open user menu" }).click();

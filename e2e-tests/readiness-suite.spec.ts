@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { loginAsDemo } from "./fixtures/demo-auth";
 
 test("student can build a readiness plan and complete an AI mock interview", async ({ page }) => {
-  await page.goto("/");
+  await loginAsDemo(page);
 
   await page.getByRole("button", { name: "Career readiness", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Career readiness studio" })).toBeVisible();

@@ -78,12 +78,25 @@ create table public.internships (
   created_at timestamptz not null default timezone('utc', now())
 );
 
+create table public.applications (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  company_name text not null,
+  position_title text not null,
+  application_type text not null default 'Job' check (application_type in ('Job', 'Internship', 'Placement')),
+  status text not null default 'Under Review' check (status in ('Under Review', 'Interview Scheduled', 'Shortlisted', 'Rejected')),
+  submitted_at date not null default current_date,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
 alter table public.profiles enable row level security;
 alter table public.semesters enable row level security;
 alter table public.subject_records enable row level security;
 alter table public.certifications enable row level security;
 alter table public.projects enable row level security;
 alter table public.internships enable row level security;
+alter table public.applications enable row level security;
 
 create policy "Users can view their own profile" on public.profiles for select using (auth.uid() = id);
 create policy "Users can update their own profile" on public.profiles for update using (auth.uid() = id);
@@ -180,6 +193,10 @@ create policy "Teaching and placement roles can view subject records" on public.
 create policy "Teaching and placement roles can view certifications" on public.certifications for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
 create policy "Teaching and placement roles can view projects" on public.projects for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
 create policy "Teaching and placement roles can view internships" on public.internships for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
+create policy "Students can view their own applications" on public.applications for select using (auth.uid() = student_id);
+create policy "Students can submit their own applications" on public.applications for insert with check (auth.uid() = student_id);
+create policy "Students can update their own applications" on public.applications for update using (auth.uid() = student_id) with check (auth.uid() = student_id);
+create policy "Placement roles can view student applications" on public.applications for select using (public.current_user_role() in ('placement_officer', 'recruiter', 'admin'));
 
 
 create table public.course_progress (

@@ -24,6 +24,9 @@ export const supabaseConfig = {
 
 export const hasSupabaseConfig = Boolean(supabaseConfig.url && supabaseConfig.anonKey);
 const sessionKey = "intellilearn-supabase-session";
+const demoRoleKey = "intellilearn-demo-role";
+const accessCookieKey = "intellilearn-access-token";
+const demoCookieKey = "intellilearn-demo-role";
 
 export function getStoredSession(): SupabaseSession | null {
   if (typeof window === "undefined") return null;
@@ -33,12 +36,31 @@ export function getStoredSession(): SupabaseSession | null {
 }
 
 export function storeSession(session: SupabaseSession) {
+  window.localStorage.removeItem(demoRoleKey);
+  document.cookie = `${demoCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
   window.localStorage.setItem(sessionKey, JSON.stringify(session));
+  document.cookie = `${accessCookieKey}=${encodeURIComponent(session.access_token)}; Path=/; SameSite=Lax`;
   window.dispatchEvent(new Event("supabase-session-changed"));
 }
 
 export function clearStoredSession() {
   window.localStorage.removeItem(sessionKey);
+  window.localStorage.removeItem(demoRoleKey);
+  document.cookie = `${accessCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
+  document.cookie = `${demoCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
+  window.dispatchEvent(new Event("supabase-session-changed"));
+}
+
+export function getDemoRole() {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(demoRoleKey);
+}
+
+export function storeDemoRole(role: string) {
+  window.localStorage.removeItem(sessionKey);
+  document.cookie = `${accessCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
+  window.localStorage.setItem(demoRoleKey, role);
+  document.cookie = `${demoCookieKey}=${encodeURIComponent(role)}; Path=/; SameSite=Lax`;
   window.dispatchEvent(new Event("supabase-session-changed"));
 }
 
