@@ -1,14 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { loginAsDemo } from "./fixtures/demo-auth";
 
-test("role switcher opens the correct dashboard and navigation", async ({ page }) => {
+test("demo role switcher opens the correct dashboard and navigation", async ({ page }) => {
   await loginAsDemo(page);
 
-  const roleSwitcher = page.getByRole("combobox", { name: "Role switcher" });
+  const roleSwitcher = page.locator("aside").getByRole("combobox");
   await expect(roleSwitcher).toHaveValue("Student");
+  await expect(page.getByLabel("Active role")).toHaveText("Role: Student");
   await expect(page.getByRole("heading", { name: "Good morning, Aarav Sharma" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Role switcher" })).not.toBeVisible();
 
   await roleSwitcher.selectOption("Teacher");
+  await expect(page.getByLabel("Active role")).toHaveText("Role: Teacher");
   await expect(page.getByRole("heading", { name: "Teaching overview" })).toBeVisible();
   await expect(page.getByRole("button", { name: "My classes" })).toBeVisible();
   await page.getByRole("button", { name: "Review" }).first().click();
@@ -23,14 +26,17 @@ test("role switcher opens the correct dashboard and navigation", async ({ page }
   await page.getByRole("button", { name: "Close teacher view" }).click();
 
   await roleSwitcher.selectOption("Placement Officer");
+  await expect(page.getByLabel("Active role")).toHaveText("Role: Placement Officer");
   await expect(page.getByRole("heading", { name: "Placement command center" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Student pool" })).toBeVisible();
 
   await roleSwitcher.selectOption("Recruiter");
+  await expect(page.getByLabel("Active role")).toHaveText("Role: Recruiter");
   await expect(page.getByRole("heading", { name: "Recruiter workspace" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Talent search" })).toBeVisible();
 
   await roleSwitcher.selectOption("Admin");
+  await expect(page.getByLabel("Active role")).toHaveText("Role: Admin");
   await expect(page.getByRole("heading", { name: "Admin dashboard" })).toBeVisible();
   await expect(page.getByRole("button", { name: "User directory" })).toBeVisible();
 });
