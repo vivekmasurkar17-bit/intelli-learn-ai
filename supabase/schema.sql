@@ -105,3 +105,21 @@ end;
 $$;
 
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+
+
+create table public.ai_student_memory (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  memory_type text not null check (memory_type in ('struggle', 'strength', 'quiz_performance', 'weak_concept', 'tutor_action')),
+  concept text not null,
+  context text not null,
+  severity text not null default 'low' check (severity in ('low', 'medium', 'high')),
+  score numeric(5,2),
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default timezone('utc', now())
+);
+
+alter table public.ai_student_memory enable row level security;
+
+create policy "Users can view their own AI learning memory" on public.ai_student_memory for select using (auth.uid() = student_id);
+create policy "Users can add to their own AI learning memory" on public.ai_student_memory for insert with check (auth.uid() = student_id);
