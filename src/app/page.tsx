@@ -235,7 +235,7 @@ function Sidebar({
 function Topbar({ role, onMenu, displayName, onProfile, onLogout }: { role: Role; onMenu: () => void; displayName: string; onProfile: () => void; onLogout: () => void }) {
   const initials = profileInitials(displayName);
   return (
-    <header className="flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
+    <header className="relative z-40 flex h-[76px] items-center justify-between overflow-visible border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
       <div className="flex items-center gap-3">
         <button aria-label="Open navigation" onClick={onMenu} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden"><Menu className="size-5" /></button>
         <div className="hidden items-center gap-2 text-sm text-slate-400 sm:flex"><span>Workspace</span><span className="text-slate-300">/</span><span className="font-medium text-slate-700">{role} dashboard</span></div>

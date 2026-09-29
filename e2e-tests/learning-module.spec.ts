@@ -20,4 +20,8 @@ test("student can complete a lesson checkpoint with AI tutor guidance", async ({
   await expect(page.getByRole("complementary", { name: "AI tutor panel" })).toBeVisible();
   await page.getByRole("button", { name: "Explain Simply" }).click();
   await expect(page.getByText("Think of Big O like a growth forecast")).toBeVisible();
+
+  await page.getByRole("button", { name: "Back to learning plan" }).click();
+  await expect(page).toHaveURL(/\/learning-plan$/);
+  await expect(page.getByRole("heading", { name: "Keep building your momentum." })).toBeVisible();
 });
