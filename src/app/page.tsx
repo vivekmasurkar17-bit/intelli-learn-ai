@@ -180,19 +180,15 @@ function Logo({ compact = false }: { compact?: boolean }) {
 function Sidebar({
   role,
   activeView,
-  onRoleChange,
   onNavigate,
   displayName,
-  roleSwitcherEnabled,
   isOpen,
   onClose,
 }: {
   role: Role;
   activeView: View;
-  onRoleChange: (role: Role) => void;
   onNavigate: (view: View) => void;
   displayName: string;
-  roleSwitcherEnabled: boolean;
   isOpen: boolean;
   onClose: () => void;
 }) {
@@ -205,19 +201,7 @@ function Sidebar({
           <button aria-label="Close navigation" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white lg:hidden"><X className="size-5" /></button>
         </div>
 
-        <div className={`${roleSwitcherEnabled ? "" : "hidden"} mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-3`}>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Workspace view</span>
-            <ShieldCheck className="size-3.5 text-blue-400" />
-          </div>
-          <div className="relative">
-            <select value={role} onChange={(event) => onRoleChange(event.target.value as Role)} className="w-full appearance-none rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 pr-9 text-sm font-semibold text-slate-100 outline-none transition focus:border-blue-400">
-              {(Object.keys(roleItems) as Role[]).map((roleOption) => <option key={roleOption}>{roleOption}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-3 size-4 text-slate-500" />
-          </div>
-          <p className="px-1 pt-2 text-xs leading-relaxed text-slate-500">Preview role-based navigation instantly.</p>
-        </div>
+        <div aria-label="Active workspace" className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-4"><div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500"><ShieldCheck className="size-3.5 text-blue-400" /> Active workspace</div><p className="mt-3 text-base font-bold text-slate-100">{role} Workspace</p><p className="mt-1 text-xs leading-relaxed text-slate-500">{roleDescriptions[role]}</p></div>
 
         <nav className="mt-8 flex-1 space-y-1" aria-label="Primary navigation">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>
@@ -239,7 +223,7 @@ function Sidebar({
         <div className="border-t border-slate-800 pt-4">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
             <div className="flex size-9 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-300">{profileInitials(displayName)}</div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-200">{displayName}</p><p className="text-xs text-slate-500">Student account</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-200">{displayName}</p><p className="text-xs text-slate-500">{role} account</p></div>
             <button aria-label="Sign out" className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white"><ArrowUpRight className="size-4" /></button>
           </div>
         </div>
@@ -362,16 +346,6 @@ export default function Home() {
     }
   }, [assignedRole, clientReady, isDemoMode]);
 
-  const handleRoleChange = (nextRole: Role) => {
-    if (!isDemoMode && nextRole !== assignedRole) {
-      toast.error(`Your account is restricted to the ${assignedRole} workspace.`);
-      setRole(assignedRole);
-      setActiveView("overview");
-      return;
-    }
-    setRole(nextRole);
-    setActiveView("overview");
-  };
   const handleProfileChange = (field: keyof ControlledProfileValues, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }));
     setProfileErrors((current) => ({ ...current, [field]: false }));
@@ -430,5 +404,5 @@ export default function Home() {
     clearStoredSession();
     window.location.href = "/auth/login";
   };
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} roleSwitcherEnabled={isDemoMode} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule /> : activeView === "readiness" ? <ReadinessSuite /> : <ApplicationsView />}</div></main></div></div>;
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule /> : activeView === "readiness" ? <ReadinessSuite /> : <ApplicationsView />}</div></main></div></div>;
 }
