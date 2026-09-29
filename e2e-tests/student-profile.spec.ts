@@ -32,7 +32,7 @@ test("student can update and save their academic profile", async ({ page }) => {
 });
 
 test("student cannot save an incomplete required profile", async ({ page }) => {
-  await page.goto("/");
+  await loginAsDemo(page);
   await page.getByRole("button", { name: "Update profile" }).click();
   await page.getByLabel("Department").fill("");
   await page.getByLabel("CGPA").fill("");

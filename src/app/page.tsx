@@ -11,7 +11,7 @@ import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
 import { ReadinessSuite } from "@/components/readiness-suite";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import {
   Activity,
   ArrowUpRight,
@@ -301,7 +301,7 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
-  const [role, setRole] = useState<Role>(() => roleFromValue(getStoredSession()?.user.user_metadata?.role ?? getDemoRole()));
+  const [role, setRole] = useState<Role>("Student");
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<ControlledProfileValues>(profileDefaults);
@@ -309,13 +309,25 @@ export default function Home() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileErrors, setProfileErrors] = useState<Partial<Record<keyof ControlledProfileValues, boolean>>>({});
   const [profileRemoteHydrated, setProfileRemoteHydrated] = useState(false);
-  const session = getStoredSession();
-  const demoRole = getDemoRole();
+  const [session, setSession] = useState<SupabaseSession | null>(null);
+  const [demoRole, setDemoRole] = useState<string | null>(null);
+  const [clientReady, setClientReady] = useState(false);
   const profilePath = session ? `profiles?id=eq.${encodeURIComponent(session.user.id)}&select=*` : "";
   const profileQuery = useSupabaseQuery<DbProfile[]>(profilePath, [], { enabled: Boolean(session), intervalMs: 12000 });
-  const isDemoMode = Boolean(demoRole) || !session;
-  const assignedRole = roleFromValue(profileQuery.data[0]?.role ?? session?.user.user_metadata?.role);
+  const isDemoMode = !clientReady || Boolean(demoRole) || !session;
+  const assignedRole = roleFromValue(profileQuery.data[0]?.role ?? session?.user.user_metadata?.role ?? demoRole);
   const currentDisplayName = displayName(profile);
+
+  useEffect(() => {
+    const syncClientSession = () => {
+      setSession(getStoredSession());
+      setDemoRole(getDemoRole());
+      setClientReady(true);
+    };
+    syncClientSession();
+    window.addEventListener("supabase-session-changed", syncClientSession);
+    return () => window.removeEventListener("supabase-session-changed", syncClientSession);
+  }, []);
 
   useEffect(() => {
     const storedProfile = window.localStorage.getItem("intellilearn-profile");
@@ -337,11 +349,18 @@ export default function Home() {
   }, [profileQuery.data, profileRemoteHydrated]);
 
   useEffect(() => {
-    if (!isDemoMode) {
+    if (demoRole) {
+      setRole(roleFromValue(demoRole));
+      setActiveView("overview");
+    }
+  }, [demoRole]);
+
+  useEffect(() => {
+    if (clientReady && !isDemoMode) {
       setRole(assignedRole);
       setActiveView("overview");
     }
-  }, [assignedRole, isDemoMode]);
+  }, [assignedRole, clientReady, isDemoMode]);
 
   const handleRoleChange = (nextRole: Role) => {
     if (!isDemoMode && nextRole !== assignedRole) {
