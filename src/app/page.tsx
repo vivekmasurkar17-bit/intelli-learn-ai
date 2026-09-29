@@ -82,10 +82,10 @@ const roleItems: Record<Role, NavItem[]> = {
   ],
   Recruiter: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
-    { label: "Talent search", icon: Search },
-    { label: "Open roles", icon: BriefcaseBusiness },
-    { label: "Shortlisted", icon: CheckCircle2 },
-    { label: "Campus visits", icon: CalendarDays },
+    { label: "Talent search", icon: Search, view: "recruiter-search" },
+    { label: "Open roles", icon: BriefcaseBusiness, view: "recruiter-open-roles" },
+    { label: "Shortlisted", icon: CheckCircle2, view: "recruiter-shortlisted" },
+    { label: "Campus visits", icon: CalendarDays, view: "recruiter-campus-visits" },
   ],
   Admin: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },

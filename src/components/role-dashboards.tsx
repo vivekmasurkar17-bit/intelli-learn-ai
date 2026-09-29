@@ -9,6 +9,7 @@ import { ScorecardSnapshot } from "@/components/readiness-suite";
 import { ImprovementPlanModal } from "@/components/improvement-plan-modal";
 import { StudentDashboard as InteractiveStudentDashboard } from "@/components/student-dashboard";
 import { TeacherDashboard as InteractiveTeacherDashboard } from "@/components/teacher-dashboard";
+import { RecruiterDashboard as InteractiveRecruiterDashboard } from "@/components/recruiter-dashboard";
 import {
   Activity,
   ArrowUpRight,
@@ -120,6 +121,6 @@ export function RoleDashboard({ role, onProfile, onLearning, displayName }: { ro
   if (role === "Student") return <InteractiveStudentDashboard onProfile={onProfile} onLearning={onLearning} displayName={displayName} />;
   if (role === "Teacher") return <InteractiveTeacherDashboard />;
   if (role === "Placement Officer") return <div className="space-y-6"><PlacementDashboard /><ScorecardSnapshot audience="Placement Officers" /></div>;
-  if (role === "Recruiter") return <div className="space-y-6"><RecruiterDashboard /><ScorecardSnapshot audience="Recruiters" /></div>;
+  if (role === "Recruiter") return <div className="space-y-6"><InteractiveRecruiterDashboard view="recruiter-overview" /><ScorecardSnapshot audience="Recruiters" /></div>;
   return <AdminDashboard />;
 }
