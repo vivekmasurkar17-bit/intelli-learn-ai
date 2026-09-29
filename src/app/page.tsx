@@ -201,7 +201,12 @@ function Sidebar({
           <button aria-label="Close navigation" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white lg:hidden"><X className="size-5" /></button>
         </div>
 
-        <div aria-label="Active workspace" className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-4"><div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500"><ShieldCheck className="size-3.5 text-blue-400" /> Active workspace</div><p className="mt-3 text-base font-bold text-slate-100">{role} Workspace</p><p className="mt-1 text-xs leading-relaxed text-slate-500">{roleDescriptions[role]}</p></div>
+        <div className="mt-6 flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900/70 p-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-300">{profileInitials(displayName)}</div>
+          <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-100">{displayName}</p><p className="mt-1 text-xs font-semibold text-blue-300">{role} account</p></div>
+        </div>
+
+        <div aria-label="Active workspace" className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-4"><div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500"><ShieldCheck className="size-3.5 text-blue-400" /> Active workspace</div><p className="mt-3 text-base font-bold text-slate-100">{role} Workspace</p><p className="mt-1 text-xs leading-relaxed text-slate-500">{roleDescriptions[role]}</p></div>
 
         <nav className="mt-8 flex-1 space-y-1" aria-label="Primary navigation">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>
@@ -217,13 +222,11 @@ function Sidebar({
           })}
           <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Support</p>
           <a href="mailto:help@intellilearn.ai" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-slate-900 hover:text-slate-100"><CircleHelp className="size-[18px] text-slate-500" /> Help center</a>
-          <a href="/role-management" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-slate-900 hover:text-slate-100"><Settings className="size-[18px] text-slate-500" /> Manage access</a>
         </nav>
 
-        <div className="border-t border-slate-800 pt-4">
+        <div className="mt-auto border-t border-slate-800 pt-4">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <div className="flex size-9 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-300">{profileInitials(displayName)}</div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-200">{displayName}</p><p className="text-xs text-slate-500">{role} account</p></div>
+            <span className="flex-1 text-xs font-medium text-slate-500">{role} workspace</span>
             <button aria-label="Sign out" className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white"><ArrowUpRight className="size-4" /></button>
           </div>
         </div>
