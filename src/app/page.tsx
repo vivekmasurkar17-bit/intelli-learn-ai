@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
+import { hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
 import {
   Activity,
   ArrowUpRight,
@@ -271,6 +273,60 @@ export default function Home() {
   const [role, setRole] = useState<Role>("Student");
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profile, setProfile] = useState<ControlledProfileValues>(profileDefaults);
+  const [profileSaved, setProfileSaved] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+
+  useEffect(() => {
+    const storedProfile = window.localStorage.getItem("intellilearn-profile");
+    if (storedProfile) {
+      try {
+        setProfile({ ...profileDefaults, ...(JSON.parse(storedProfile) as Partial<ControlledProfileValues>) });
+      } catch {
+        window.localStorage.removeItem("intellilearn-profile");
+      }
+    }
+  }, []);
+
   const handleRoleChange = (nextRole: Role) => { setRole(nextRole); setActiveView("overview"); };
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <Overview role={role} onProfile={() => setActiveView("profile")} /> : <ProfileWorkspace />}</div></main></div></div>;
+  const handleProfileChange = (field: keyof ControlledProfileValues, value: string) => {
+    setProfile((current) => ({ ...current, [field]: value }));
+    setProfileSaved(false);
+  };
+  const handleSaveProfile = async () => {
+    setProfileSaving(true);
+    window.localStorage.setItem("intellilearn-profile", JSON.stringify(profile));
+
+    if (hasSupabaseConfig) {
+      const semesterNumber = Number(profile.semester.replace(/\\D/g, "")) || null;
+      try {
+        await supabaseRequest(`profiles?email=eq.${encodeURIComponent(profile.email)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            full_name: `${profile.firstName} ${profile.lastName}`.trim(),
+            department: profile.department,
+            academic_year: profile.year,
+            current_semester: semesterNumber,
+            cgpa: Number(profile.cgpa) || null,
+            skills: profile.skills.split(",").map((skill) => skill.trim()).filter(Boolean),
+            interests: profile.interests.split(",").map((interest) => interest.trim()).filter(Boolean),
+            career_goals: profile.goals,
+            resume_url: profile.resume,
+            github_url: profile.github,
+            leetcode_url: profile.leetcode,
+            updated_at: new Date().toISOString(),
+          }),
+        });
+      } catch {
+        // The local save remains available when a configured Supabase project rejects the request.
+      }
+    }
+
+    setProfileSaving(false);
+    setProfileSaved(true);
+    window.setTimeout(() => setProfileSaved(false), 2800);
+  };
+
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <Overview role={role} onProfile={() => setActiveView("profile")} /> : <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} />}</div></main></div></div>;
 }
