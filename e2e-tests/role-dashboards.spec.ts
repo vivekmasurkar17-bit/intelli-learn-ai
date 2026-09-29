@@ -9,6 +9,15 @@ test("student workspace shows only the assigned navigation", async ({ page }) =>
   await expect(page.getByRole("combobox")).not.toBeVisible();
   await expect(page.getByRole("button", { name: "Applications", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "My classes", exact: true })).not.toBeVisible();
+
+  await page.getByRole("button", { name: /See improvement plan/ }).click();
+  await expect(page.getByRole("dialog", { name: "Improvement Plan" })).toBeVisible();
+  await expect(page.getByText("Complete Graph Traversal assignment", { exact: true })).toBeVisible();
+  await expect(page.getByText("Improve Machine Learning Foundations score", { exact: true })).toBeVisible();
+  await expect(page.getByText("62%", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add target to Learning Plan" }).first().click();
+  await expect(page.getByRole("button", { name: "Added to Learning Plan" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Close improvement plan" }).click();
 });
 
 test("teacher workspace is session-derived and keeps teacher actions available", async ({ page }) => {
