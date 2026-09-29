@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
 import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ReadinessSuite } from "@/components/readiness-suite";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { clearStoredSession, getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
 import {
   Activity,
   ArrowUpRight,
@@ -138,7 +140,24 @@ const profileDefaults = {
 };
 
 type ProfileValues = typeof profileDefaults;
-type DbProfile = { id: string; full_name: string; email: string; department: string | null; academic_year: string | null; current_semester: number | null; cgpa: number | null; skills: string[] | null; interests: string[] | null; career_goals: string | null; resume_url: string | null; github_url: string | null; leetcode_url: string | null };
+type DbProfile = { id: string; full_name: string; email: string; role: string | null; department: string | null; academic_year: string | null; current_semester: number | null; cgpa: number | null; skills: string[] | null; interests: string[] | null; career_goals: string | null; resume_url: string | null; github_url: string | null; leetcode_url: string | null };
+
+function roleFromValue(value: unknown): Role {
+  if (value === "teacher" || value === "Teacher") return "Teacher";
+  if (value === "placement_officer" || value === "Placement Officer") return "Placement Officer";
+  if (value === "recruiter" || value === "Recruiter") return "Recruiter";
+  if (value === "admin" || value === "Admin") return "Admin";
+  return "Student";
+}
+
+function displayName(profile: ProfileValues) {
+  return [profile.firstName.trim(), profile.lastName.trim()].filter(Boolean).join(" ") || "Learner";
+}
+
+function profileInitials(name: string) {
+  const parts = name.split(/\s+/).filter(Boolean);
+  return (parts.slice(0, 2).map((part) => part[0]).join("") || "U").toUpperCase();
+}
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -162,6 +181,7 @@ function Sidebar({
   activeView,
   onRoleChange,
   onNavigate,
+  displayName,
   isOpen,
   onClose,
 }: {
@@ -169,6 +189,7 @@ function Sidebar({
   activeView: View;
   onRoleChange: (role: Role) => void;
   onNavigate: (view: View) => void;
+  displayName: string;
   isOpen: boolean;
   onClose: () => void;
 }) {
@@ -214,8 +235,8 @@ function Sidebar({
 
         <div className="border-t border-slate-800 pt-4">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <div className="flex size-9 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-300">AS</div>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-200">Aarav Sharma</p><p className="text-xs text-slate-500">Student account</p></div>
+            <div className="flex size-9 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-300">{profileInitials(displayName)}</div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-200">{displayName}</p><p className="text-xs text-slate-500">Student account</p></div>
             <button aria-label="Sign out" className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white"><ArrowUpRight className="size-4" /></button>
           </div>
         </div>
@@ -224,7 +245,8 @@ function Sidebar({
   );
 }
 
-function Topbar({ role, onRoleChange, onMenu }: { role: Role; onRoleChange: (role: Role) => void; onMenu: () => void }) {
+function Topbar({ role, onRoleChange, onMenu, displayName, onProfile, onSwitchRole, onLogout }: { role: Role; onRoleChange: (role: Role) => void; onMenu: () => void; displayName: string; onProfile: () => void; onSwitchRole: () => void; onLogout: () => void }) {
+  const initials = profileInitials(displayName);
   return (
     <header className="flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
       <div className="flex items-center gap-3">
@@ -237,7 +259,7 @@ function Topbar({ role, onRoleChange, onMenu }: { role: Role; onRoleChange: (rol
         <div className="relative hidden w-52 lg:block"><Search className="absolute left-3 top-2.5 size-4 text-slate-400" /><input aria-label="Search" placeholder="Search anything..." className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white" /></div>
         <button aria-label="Notifications" className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><Bell className="size-[19px]" /><span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-blue-500 ring-2 ring-white" /></button>
         <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-        <button className="flex items-center gap-2 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100"><div className="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">AS</div><span className="hidden text-sm font-semibold text-slate-700 md:block">Aarav Sharma</span><ChevronDown className="hidden size-4 text-slate-400 md:block" /></button>
+        <DropdownMenu><DropdownMenuTrigger asChild><button aria-label="Open user menu" className="flex items-center gap-2 rounded-xl p-1.5 pr-2 transition hover:bg-slate-100"><div className="flex size-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">{initials}</div><span className="hidden max-w-32 truncate text-sm font-semibold text-slate-700 md:block">{displayName}</span><ChevronDown className="hidden size-4 text-slate-400 md:block" /></button></DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 p-2"><DropdownMenuLabel className="px-3 py-2"><p className="font-bold text-slate-900">{displayName}</p><p className="mt-1 text-xs font-normal text-slate-500">{role} account</p></DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem onSelect={onProfile} className="rounded-xl px-3 py-2.5"><UserRound className="size-4" /> Profile Settings</DropdownMenuItem><DropdownMenuItem onSelect={onSwitchRole} className="rounded-xl px-3 py-2.5"><ShieldCheck className="size-4" /> Switch Role</DropdownMenuItem><DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout} className="rounded-xl px-3 py-2.5 text-red-600 focus:text-red-700"><ArrowUpRight className="size-4 rotate-90" /> Logout</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
       </div>
     </header>
   );
@@ -276,19 +298,20 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
-  const [role, setRole] = useState<Role>(() => {
-    const storedRole = getStoredSession()?.user.user_metadata?.role;
-    return (Object.keys(roleItems) as Role[]).includes(storedRole as Role) ? storedRole as Role : "Student";
-  });
+  const [role, setRole] = useState<Role>(() => roleFromValue(getStoredSession()?.user.user_metadata?.role));
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<ControlledProfileValues>(profileDefaults);
   const [profileSaved, setProfileSaved] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [profileErrors, setProfileErrors] = useState<Partial<Record<keyof ControlledProfileValues, boolean>>>({});
   const [profileRemoteHydrated, setProfileRemoteHydrated] = useState(false);
   const session = getStoredSession();
   const profilePath = session ? `profiles?id=eq.${encodeURIComponent(session.user.id)}&select=*` : "";
   const profileQuery = useSupabaseQuery<DbProfile[]>(profilePath, [], { enabled: Boolean(session), intervalMs: 12000 });
+  const isDemoMode = !session;
+  const assignedRole = roleFromValue(profileQuery.data[0]?.role ?? session?.user.user_metadata?.role);
+  const currentDisplayName = displayName(profile);
 
   useEffect(() => {
     const storedProfile = window.localStorage.getItem("intellilearn-profile");
@@ -309,12 +332,42 @@ export default function Home() {
     setProfileRemoteHydrated(true);
   }, [profileQuery.data, profileRemoteHydrated]);
 
-  const handleRoleChange = (nextRole: Role) => { setRole(nextRole); setActiveView("overview"); };
+  useEffect(() => {
+    if (!isDemoMode) {
+      setRole(assignedRole);
+      setActiveView("overview");
+    }
+  }, [assignedRole, isDemoMode]);
+
+  const handleRoleChange = (nextRole: Role) => {
+    if (!isDemoMode && nextRole !== assignedRole) {
+      toast.error(`Your account is restricted to the ${assignedRole} workspace.`);
+      setRole(assignedRole);
+      setActiveView("overview");
+      return;
+    }
+    setRole(nextRole);
+    setActiveView("overview");
+  };
   const handleProfileChange = (field: keyof ControlledProfileValues, value: string) => {
     setProfile((current) => ({ ...current, [field]: value }));
+    setProfileErrors((current) => ({ ...current, [field]: false }));
     setProfileSaved(false);
   };
   const handleSaveProfile = async () => {
+    const nextErrors = {
+      firstName: !profile.firstName.trim(),
+      lastName: !profile.lastName.trim(),
+      department: !profile.department.trim(),
+      cgpa: !profile.cgpa.trim(),
+    };
+    if (Object.values(nextErrors).some(Boolean)) {
+      setProfileErrors(nextErrors);
+      setProfileSaved(false);
+      toast.error("Please fill in all required fields");
+      return;
+    }
+    setProfileErrors({});
     setProfileSaving(true);
     window.localStorage.setItem("intellilearn-profile", JSON.stringify(profile));
 
@@ -350,6 +403,13 @@ export default function Home() {
     setProfileSaved(true);
     window.setTimeout(() => setProfileSaved(false), 2800);
   };
+  const handleLogout = () => {
+    clearStoredSession();
+    window.location.href = "/auth/login";
+  };
+  const focusRoleSwitcher = () => {
+    window.setTimeout(() => document.querySelector<HTMLSelectElement>('[aria-label="Role switcher"]')?.focus(), 0);
+  };
 
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} /> : activeView === "courses" ? <LearningModule /> : <ReadinessSuite />}</div></main></div></div>;
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onSwitchRole={focusRoleSwitcher} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule /> : <ReadinessSuite />}</div></main></div></div>;
 }
