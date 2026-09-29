@@ -11,6 +11,7 @@ import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
 import { ReadinessSuite } from "@/components/readiness-suite";
 import { NotificationsPopover } from "@/components/notifications-popover";
+import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import {
@@ -49,7 +50,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses" | "readiness" | "applications";
+type View = "overview" | "profile" | "courses" | "readiness" | "applications" | TeacherView;
 
 type NavItem = {
   label: string;
@@ -67,10 +68,10 @@ const roleItems: Record<Role, NavItem[]> = {
   ],
   Teacher: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
-    { label: "My classes", icon: BookOpen },
-    { label: "Assignments", icon: ClipboardCheck },
-    { label: "Student progress", icon: TrendingUp },
-    { label: "Resources", icon: FileText },
+    { label: "My classes", icon: BookOpen, view: "teacher-classes" },
+    { label: "Assignments", icon: ClipboardCheck, view: "teacher-assignments" },
+    { label: "Student progress", icon: TrendingUp, view: "teacher-progress" },
+    { label: "Resources", icon: FileText, view: "teacher-resources" },
   ],
   "Placement Officer": [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
@@ -414,5 +415,5 @@ export default function Home() {
     clearStoredSession();
     window.location.href = "/auth/login";
   };
-  return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : <ApplicationsView />}</div></main></div></div>;
+  return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
 }
