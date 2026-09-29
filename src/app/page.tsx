@@ -7,7 +7,8 @@ import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as C
 import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ReadinessSuite } from "@/components/readiness-suite";
-import { hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { useSupabaseQuery } from "@/hooks/use-supabase-query";
+import { getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
 import {
   Activity,
   ArrowUpRight,
@@ -137,6 +138,7 @@ const profileDefaults = {
 };
 
 type ProfileValues = typeof profileDefaults;
+type DbProfile = { id: string; full_name: string; email: string; department: string | null; academic_year: string | null; current_semester: number | null; cgpa: number | null; skills: string[] | null; interests: string[] | null; career_goals: string | null; resume_url: string | null; github_url: string | null; leetcode_url: string | null };
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
@@ -274,12 +276,19 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
-  const [role, setRole] = useState<Role>("Student");
+  const [role, setRole] = useState<Role>(() => {
+    const storedRole = getStoredSession()?.user.user_metadata?.role;
+    return (Object.keys(roleItems) as Role[]).includes(storedRole as Role) ? storedRole as Role : "Student";
+  });
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<ControlledProfileValues>(profileDefaults);
   const [profileSaved, setProfileSaved] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [profileRemoteHydrated, setProfileRemoteHydrated] = useState(false);
+  const session = getStoredSession();
+  const profilePath = session ? `profiles?id=eq.${encodeURIComponent(session.user.id)}&select=*` : "";
+  const profileQuery = useSupabaseQuery<DbProfile[]>(profilePath, [], { enabled: Boolean(session), intervalMs: 12000 });
 
   useEffect(() => {
     const storedProfile = window.localStorage.getItem("intellilearn-profile");
@@ -291,6 +300,14 @@ export default function Home() {
       }
     }
   }, []);
+
+  useEffect(() => {
+    const remoteProfile = profileQuery.data[0];
+    if (!remoteProfile || profileRemoteHydrated) return;
+    const [firstName, ...lastNameParts] = remoteProfile.full_name.trim().split(/\\s+/);
+    setProfile((current) => ({ ...current, firstName: firstName || current.firstName, lastName: lastNameParts.join(" ") || current.lastName, email: remoteProfile.email || current.email, department: remoteProfile.department || current.department, year: remoteProfile.academic_year || current.year, semester: remoteProfile.current_semester ? `Semester ${remoteProfile.current_semester}` : current.semester, cgpa: remoteProfile.cgpa?.toString() ?? current.cgpa, skills: remoteProfile.skills?.join(", ") ?? current.skills, interests: remoteProfile.interests?.join(", ") ?? current.interests, goals: remoteProfile.career_goals ?? current.goals, resume: remoteProfile.resume_url ?? current.resume, github: remoteProfile.github_url ?? current.github, leetcode: remoteProfile.leetcode_url ?? current.leetcode }));
+    setProfileRemoteHydrated(true);
+  }, [profileQuery.data, profileRemoteHydrated]);
 
   const handleRoleChange = (nextRole: Role) => { setRole(nextRole); setActiveView("overview"); };
   const handleProfileChange = (field: keyof ControlledProfileValues, value: string) => {
@@ -304,7 +321,8 @@ export default function Home() {
     if (hasSupabaseConfig) {
       const semesterNumber = Number(profile.semester.replace(/\\D/g, "")) || null;
       try {
-        await supabaseRequest(`profiles?email=eq.${encodeURIComponent(profile.email)}`, {
+        const profileFilter = session ? `id=eq.${encodeURIComponent(session.user.id)}` : `email=eq.${encodeURIComponent(profile.email)}`;
+        await supabaseRequest(`profiles?${profileFilter}`, {
           method: "PATCH",
           headers: { Prefer: "return=minimal" },
           body: JSON.stringify({
@@ -325,6 +343,7 @@ export default function Home() {
       } catch {
         // The local save remains available when a configured Supabase project rejects the request.
       }
+      await profileQuery.refresh();
     }
 
     setProfileSaving(false);

@@ -2,12 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { getStoredSession, hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, Clock3, Code2, FileText, Lightbulb, Mic, PlayCircle, Send, Sparkles, Target, TrendingUp, Trophy, UserCheck, UsersRound, Volume2, X, Zap } from "lucide-react";
 
 type TargetRole = "Full Stack Developer" | "Data Scientist";
 type Skill = { name: string; current: number; target: number };
 export type InterviewScorecard = { overall: number; clarity: number; technical: number; improvementAreas: string[]; completedAt: string };
+type DbScorecard = { overall_score: number; clarity_score: number; technical_accuracy: number; improvement_areas: string[]; completed_at: string };
+
+function getActiveProfileId() {
+  return getStoredSession()?.user.id ?? supabaseConfig.profileId;
+}
 
 type SpeechRecognitionLike = { interimResults: boolean; continuous: boolean; onresult: ((event: SpeechRecognitionResultEventLike) => void) | null; onerror: (() => void) | null; start: () => void; stop: () => void };
 type SpeechRecognitionResultEventLike = { results: { length: number; [index: number]: { length: number; [index: number]: { transcript: string } } } };
@@ -100,12 +106,18 @@ function SpeechButton({ onTranscript }: { onTranscript: (value: string) => void 
 
 export function ScorecardSnapshot({ audience }: { audience: "Placement Officers" | "Recruiters" }) {
   const [scorecard, setScorecard] = useState<InterviewScorecard | null>(null);
+  const scorecardPath = getActiveProfileId() ? `interview_scorecards?student_id=eq.${encodeURIComponent(getActiveProfileId())}&select=overall_score,clarity_score,technical_accuracy,improvement_areas,completed_at&order=completed_at.desc&limit=1` : "";
+  const scorecardQuery = useSupabaseQuery<DbScorecard[]>(scorecardPath, [], { enabled: Boolean(getActiveProfileId()), intervalMs: 12000 });
   useEffect(() => {
     const stored = window.localStorage.getItem("intellilearn-interview-scorecard");
     if (stored) {
       try { setScorecard(JSON.parse(stored) as InterviewScorecard); } catch { window.localStorage.removeItem("intellilearn-interview-scorecard"); }
     }
   }, []);
+  useEffect(() => {
+    const remote = scorecardQuery.data[0];
+    if (remote) setScorecard({ overall: remote.overall_score, clarity: remote.clarity_score, technical: remote.technical_accuracy, improvementAreas: remote.improvement_areas, completedAt: remote.completed_at });
+  }, [scorecardQuery.data]);
   return <section className={cardClass}><div className="flex items-start justify-between gap-3"><div><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-blue-600"><Trophy className="size-4" /> AI mock interview</div><h2 className="mt-3 text-base font-bold text-slate-900">Latest scorecard</h2><p className="mt-1 text-sm text-slate-500">Visible to {audience.toLowerCase()} reviewing this student.</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Shared</span></div>{scorecard ? <div className="mt-5 grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-blue-50 p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-blue-600">Overall</p><p className="mt-2 text-2xl font-bold text-slate-900">{scorecard.overall}/100</p></div><div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Clarity</p><p className="mt-2 text-xl font-bold text-slate-900">{scorecard.clarity}%</p></div><div className="rounded-xl bg-slate-50 p-4"><p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Technical</p><p className="mt-2 text-xl font-bold text-slate-900">{scorecard.technical}%</p></div></div> : <div className="mt-5 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">No completed mock interview yet. The next scorecard will appear here automatically.</div>}</section>;
 }
 
@@ -125,8 +137,8 @@ export function ReadinessSuite() {
     const result: InterviewScorecard = { overall: Math.round((nextFeedback.clarity + nextFeedback.technical) / 2), clarity: nextFeedback.clarity, technical: nextFeedback.technical, improvementAreas: nextFeedback.areas, completedAt: new Date().toISOString() };
     setScorecard(result);
     window.localStorage.setItem("intellilearn-interview-scorecard", JSON.stringify(result));
-    if (hasSupabaseConfig && supabaseConfig.profileId) {
-      supabaseRequest("interview_scorecards", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ student_id: supabaseConfig.profileId, interview_type: "AI mock interview", overall_score: result.overall, clarity_score: result.clarity, technical_accuracy: result.technical, improvement_areas: result.improvementAreas, completed_at: result.completedAt }) }).catch(() => undefined);
+    if (hasSupabaseConfig && getActiveProfileId()) {
+      supabaseRequest("interview_scorecards", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ student_id: getActiveProfileId(), interview_type: "AI mock interview", overall_score: result.overall, clarity_score: result.clarity, technical_accuracy: result.technical, improvement_areas: result.improvementAreas, completed_at: result.completedAt }) }).catch(() => undefined);
     }
   };
   const submitResponse = () => {

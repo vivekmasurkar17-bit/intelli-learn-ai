@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { getStoredSession, hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, CheckCircle2, ChevronDown, Clock3, Code2, FileText, Lightbulb, ListChecks, PlayCircle, Send, Sparkles, Target, X, Zap } from "lucide-react";
 
 type Lesson = { id: string; title: string; duration: string; type: "Lesson" | "Quiz" | "Project"; completed: boolean; markdown: string; quizQuestion?: string; quizOptions?: string[]; correctAnswer?: string };
 type MemoryRecord = { memory_type: string; concept: string; context: string; severity: string; score?: number };
+type CourseProgressRecord = { lesson_id: string; completed_at: string };
 
 type MarkdownBlock = { type: "heading" | "paragraph" | "code" | "list"; content: string };
 
@@ -70,6 +72,7 @@ function TutorPanel({ open, onClose, memory, onAction }: { open: boolean; onClos
 }
 
 export function LearningModule() {
+  const activeProfileId = getStoredSession()?.user.id ?? supabaseConfig.profileId;
   const [selectedLessonId, setSelectedLessonId] = useState("complexity");
   const [completedLessons, setCompletedLessons] = useState<string[]>(["arrays"]);
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
@@ -77,6 +80,10 @@ export function LearningModule() {
   const [tutorOpen, setTutorOpen] = useState(false);
   const [tutorResponse, setTutorResponse] = useState("Choose a quick action and I’ll tailor the next explanation to your learning memory.");
   const [memory, setMemory] = useState<MemoryRecord[]>(memorySeed);
+  const memoryPath = activeProfileId ? `ai_student_memory?student_id=eq.${encodeURIComponent(activeProfileId)}&order=created_at.desc` : "";
+  const memoryQuery = useSupabaseQuery<MemoryRecord[]>(memoryPath, memorySeed, { enabled: Boolean(activeProfileId), intervalMs: 12000 });
+  const progressPath = activeProfileId ? `course_progress?student_id=eq.${encodeURIComponent(activeProfileId)}&course_slug=eq.ai-foundations&select=lesson_id,completed_at&order=completed_at.asc` : "";
+  const progressQuery = useSupabaseQuery<CourseProgressRecord[]>(progressPath, [{ lesson_id: "arrays", completed_at: "" }], { enabled: Boolean(activeProfileId), intervalMs: 12000 });
   const selectedLesson = useMemo(() => lessons.find((lesson) => lesson.id === selectedLessonId) ?? lessons[0], [selectedLessonId]);
   const progress = Math.round((completedLessons.length / lessons.length) * 100);
 
@@ -85,17 +92,32 @@ export function LearningModule() {
     if (stored) {
       try { setMemory(JSON.parse(stored) as MemoryRecord[]); } catch { window.localStorage.removeItem("intellilearn-ai-memory"); }
     }
-    if (hasSupabaseConfig && supabaseConfig.profileId) {
-      supabaseRequest<MemoryRecord[]>(`ai_student_memory?student_id=eq.${encodeURIComponent(supabaseConfig.profileId)}&order=created_at.desc`, {}, undefined).then((remoteMemory) => { if (remoteMemory.length) setMemory(remoteMemory); }).catch(() => undefined);
+    if (hasSupabaseConfig && activeProfileId) {
+      supabaseRequest<MemoryRecord[]>(`ai_student_memory?student_id=eq.${encodeURIComponent(activeProfileId)}&order=created_at.desc`, {}, undefined).then((remoteMemory) => { if (remoteMemory.length) setMemory(remoteMemory); }).catch(() => undefined);
     }
   }, []);
+
+  useEffect(() => {
+    if (memoryQuery.data.length && activeProfileId) setMemory(memoryQuery.data);
+  }, [memoryQuery.data]);
+
+  useEffect(() => {
+    const storedProgress = window.localStorage.getItem("intellilearn-course-progress");
+    if (storedProgress) {
+      try { setCompletedLessons(JSON.parse(storedProgress) as string[]); } catch { window.localStorage.removeItem("intellilearn-course-progress"); }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeProfileId && progressQuery.data.length) setCompletedLessons([...new Set(progressQuery.data.map((item) => item.lesson_id))]);
+  }, [progressQuery.data]);
 
   const recordMemory = (entry: MemoryRecord) => {
     const nextMemory = [entry, ...memory].slice(0, 8);
     setMemory(nextMemory);
     window.localStorage.setItem("intellilearn-ai-memory", JSON.stringify(nextMemory));
-    if (hasSupabaseConfig && supabaseConfig.profileId) {
-      supabaseRequest("ai_student_memory", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ student_id: supabaseConfig.profileId, ...entry }) }).catch(() => undefined);
+    if (hasSupabaseConfig && activeProfileId) {
+      supabaseRequest("ai_student_memory", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ student_id: activeProfileId, ...entry }) }).catch(() => undefined);
     }
   };
 
@@ -106,7 +128,14 @@ export function LearningModule() {
     setTutorOpen(false);
   };
   const completeLesson = () => {
-    if (!completedLessons.includes(selectedLesson.id)) setCompletedLessons([...completedLessons, selectedLesson.id]);
+    if (!completedLessons.includes(selectedLesson.id)) {
+      const nextProgress = [...completedLessons, selectedLesson.id];
+      setCompletedLessons(nextProgress);
+      window.localStorage.setItem("intellilearn-course-progress", JSON.stringify(nextProgress));
+      if (hasSupabaseConfig && activeProfileId) {
+        supabaseRequest("course_progress", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ student_id: activeProfileId, course_slug: "ai-foundations", lesson_id: selectedLesson.id }) }).catch(() => undefined);
+      }
+    }
     setTutorResponse("Nice work. I’ve marked this lesson complete and will use that progress to shape your next recommendation.");
   };
   const handleTutorAction = (action: string) => {

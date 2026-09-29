@@ -98,13 +98,37 @@ create policy "Users can manage their own internships" on public.internships for
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, full_name, email)
-  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', 'New learner'), new.email);
+  insert into public.profiles (id, full_name, email, role, department)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name', 'New learner'),
+    new.email,
+    case lower(coalesce(new.raw_app_meta_data->>'role', 'student'))
+      when 'teacher' then 'teacher'::public.app_role
+      when 'placement_officer' then 'placement_officer'::public.app_role
+      when 'recruiter' then 'recruiter'::public.app_role
+      when 'admin' then 'admin'::public.app_role
+      else 'student'::public.app_role
+    end,
+    new.raw_user_meta_data->>'department'
+  );
   return new;
 end;
 $$;
 
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
+
+create or replace function public.prevent_profile_role_change()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() = old.id and new.role is distinct from old.role then
+    new.role := old.role;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger on_profile_role_change before update on public.profiles for each row execute procedure public.prevent_profile_role_change();
 
 
 create table public.ai_student_memory (
@@ -143,3 +167,32 @@ alter table public.interview_scorecards enable row level security;
 create policy "Students can view their own interview scorecards" on public.interview_scorecards for select using (auth.uid() = student_id);
 create policy "Students can save their own interview scorecards" on public.interview_scorecards for insert with check (auth.uid() = student_id);
 create policy "Placement roles can view interview scorecards" on public.interview_scorecards for select using (exists (select 1 from public.profiles where profiles.id = auth.uid() and profiles.role in ('placement_officer', 'recruiter', 'admin')));
+
+
+create or replace function public.current_user_role()
+returns public.app_role language sql stable security definer set search_path = public as $$
+  select role from public.profiles where id = auth.uid()
+$$;
+
+create policy "Teaching and placement roles can view student profiles" on public.profiles for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin') and role = 'student');
+create policy "Teaching and placement roles can view semesters" on public.semesters for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
+create policy "Teaching and placement roles can view subject records" on public.subject_records for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
+create policy "Teaching and placement roles can view certifications" on public.certifications for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
+create policy "Teaching and placement roles can view projects" on public.projects for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
+create policy "Teaching and placement roles can view internships" on public.internships for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
+
+
+create table public.course_progress (
+  id uuid primary key default uuid_generate_v4(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  course_slug text not null,
+  lesson_id text not null,
+  completed_at timestamptz not null default timezone('utc', now()),
+  unique(student_id, course_slug, lesson_id)
+);
+
+alter table public.course_progress enable row level security;
+
+create policy "Students can view their own course progress" on public.course_progress for select using (auth.uid() = student_id);
+create policy "Students can save their own course progress" on public.course_progress for insert with check (auth.uid() = student_id);
+create policy "Teachers and placement roles can view course progress" on public.course_progress for select using (public.current_user_role() in ('teacher', 'placement_officer', 'admin'));
