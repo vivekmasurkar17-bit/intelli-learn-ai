@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
+import { ProfileWorkspace as ControlledProfileWorkspace, type Certification, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
 import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
@@ -289,6 +289,8 @@ export default function Home() {
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profile, setProfile] = useState<ControlledProfileValues>(profileDefaults);
+  const [certifications, setCertifications] = useState<Certification[]>([]);
+  const [learningLessonId, setLearningLessonId] = useState("complexity");
   const [profileSaved, setProfileSaved] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileErrors, setProfileErrors] = useState<Partial<Record<keyof ControlledProfileValues, boolean>>>({});
@@ -322,6 +324,14 @@ export default function Home() {
         window.localStorage.removeItem("intellilearn-profile");
       }
     }
+    const storedCertifications = window.localStorage.getItem("intellilearn-certifications");
+    if (storedCertifications) {
+      try {
+        setCertifications(JSON.parse(storedCertifications) as Certification[]);
+      } catch {
+        window.localStorage.removeItem("intellilearn-certifications");
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -350,6 +360,12 @@ export default function Home() {
     setProfile((current) => ({ ...current, [field]: value }));
     setProfileErrors((current) => ({ ...current, [field]: false }));
     setProfileSaved(false);
+  };
+  const handleAddCertification = (certification: Omit<Certification, "id">) => {
+    const nextCertifications = [{ ...certification, id: `certification-${Date.now()}` }, ...certifications];
+    setCertifications(nextCertifications);
+    window.localStorage.setItem("intellilearn-certifications", JSON.stringify(nextCertifications));
+    toast.success("Certification added to your profile");
   };
   const handleSaveProfile = async () => {
     const nextErrors = {
@@ -404,5 +420,5 @@ export default function Home() {
     clearStoredSession();
     window.location.href = "/auth/login";
   };
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={() => setActiveView("courses")} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule /> : activeView === "readiness" ? <ReadinessSuite /> : <ApplicationsView />}</div></main></div></div>;
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : <ApplicationsView />}</div></main></div></div>;
 }
