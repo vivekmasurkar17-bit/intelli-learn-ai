@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ProfileWorkspace as ControlledProfileWorkspace, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
+import { RoleDashboard } from "@/components/role-dashboards";
 import { hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
 import {
   Activity,
@@ -219,7 +220,7 @@ function Sidebar({
   );
 }
 
-function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
+function Topbar({ role, onRoleChange, onMenu }: { role: Role; onRoleChange: (role: Role) => void; onMenu: () => void }) {
   return (
     <header className="flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
       <div className="flex items-center gap-3">
@@ -228,6 +229,7 @@ function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
         <p className="text-sm font-semibold text-slate-800 sm:hidden">{role} dashboard</p>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
+        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:px-3"><span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 sm:inline">Role</span><select aria-label="Role switcher" value={role} onChange={(event) => onRoleChange(event.target.value as Role)} className="max-w-[118px] bg-transparent text-xs font-bold text-slate-700 outline-none sm:max-w-none"><option>Student</option><option>Teacher</option><option>Placement Officer</option><option>Recruiter</option><option>Admin</option></select></label>
         <div className="relative hidden w-52 lg:block"><Search className="absolute left-3 top-2.5 size-4 text-slate-400" /><input aria-label="Search" placeholder="Search anything..." className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white" /></div>
         <button aria-label="Notifications" className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"><Bell className="size-[19px]" /><span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-blue-500 ring-2 ring-white" /></button>
         <div className="hidden h-6 w-px bg-slate-200 sm:block" />
@@ -328,5 +330,5 @@ export default function Home() {
     window.setTimeout(() => setProfileSaved(false), 2800);
   };
 
-  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <Overview role={role} onProfile={() => setActiveView("profile")} /> : <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} />}</div></main></div></div>;
+  return <div className="flex min-h-screen bg-slate-50"><Sidebar role={role} activeView={activeView} onRoleChange={handleRoleChange} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col"><Topbar role={role} onRoleChange={handleRoleChange} onMenu={() => setSidebarOpen(true)} /><main className="flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} onProfile={() => setActiveView("profile")} /> : <ControlledProfileWorkspace values={profile} onChange={handleProfileChange} onSave={handleSaveProfile} saved={profileSaved} saving={profileSaving} />}</div></main></div></div>;
 }
