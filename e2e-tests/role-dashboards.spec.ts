@@ -5,8 +5,9 @@ test("student workspace shows only the assigned navigation", async ({ page }) =>
   await loginAsDemo(page);
 
   await expect(page.getByRole("heading", { name: "Good morning, Aarav Sharma" })).toBeVisible();
-  await expect(page.getByLabel("Active workspace")).toContainText("Student Workspace");
   const sidebar = page.getByRole("complementary");
+  await expect(sidebar.getByText("Student Workspace", { exact: true })).not.toBeVisible();
+  await expect(sidebar.getByText("Student workspace", { exact: true })).not.toBeVisible();
   await expect(sidebar.getByText("Aarav Sharma", { exact: true })).toBeVisible();
   await expect(sidebar.getByText("Student account", { exact: true })).toBeVisible();
   await expect(sidebar.getByText("Manage access", { exact: true })).not.toBeVisible();
@@ -31,7 +32,7 @@ test("teacher workspace is session-derived and keeps teacher actions available",
   await loginAsDemo(page, "Teacher");
 
   await expect(page.getByRole("heading", { name: "Teaching overview" })).toBeVisible();
-  await expect(page.getByLabel("Active workspace")).toContainText("Teacher Workspace");
+  await expect(page.getByRole("complementary").getByText("Teacher account", { exact: true })).toBeVisible();
   await expect(page.getByRole("combobox")).not.toBeVisible();
   await expect(page.getByRole("button", { name: "Applications", exact: true })).not.toBeVisible();
   await expect(page.getByRole("button", { name: "My classes", exact: true })).toBeVisible();

@@ -38,7 +38,6 @@ import {
   Save,
   Search,
   Settings,
-  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,
@@ -206,8 +205,6 @@ function Sidebar({
           <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-100">{displayName}</p><p className="mt-1 text-xs font-semibold text-blue-300">{role} account</p></div>
         </div>
 
-        <div aria-label="Active workspace" className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/70 p-4"><div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500"><ShieldCheck className="size-3.5 text-blue-400" /> Active workspace</div><p className="mt-3 text-base font-bold text-slate-100">{role} Workspace</p><p className="mt-1 text-xs leading-relaxed text-slate-500">{roleDescriptions[role]}</p></div>
-
         <nav className="mt-8 flex-1 space-y-1" aria-label="Primary navigation">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>
           {roleItems[role].map(({ label, icon: Icon, view }) => {
@@ -224,12 +221,6 @@ function Sidebar({
           <a href="mailto:help@intellilearn.ai" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-slate-900 hover:text-slate-100"><CircleHelp className="size-[18px] text-slate-500" /> Help center</a>
         </nav>
 
-        <div className="mt-auto border-t border-slate-800 pt-4">
-          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <span className="flex-1 text-xs font-medium text-slate-500">{role} workspace</span>
-            <button aria-label="Sign out" className="rounded-lg p-2 text-slate-500 hover:bg-slate-800 hover:text-white"><ArrowUpRight className="size-4" /></button>
-          </div>
-        </div>
       </aside>
     </>
   );
