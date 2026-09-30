@@ -65,6 +65,19 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
         window.location.href = rolePath(values.role);
         return;
       }
+      let databaseChecked = false;
+      try {
+        const records = await supabaseRequest<Array<{ id: string; name: string; email: string; password?: string; role: string | null; department: string | null }>>(`users?email=eq.${encodeURIComponent(values.email)}&select=id,name,email,password,role,department&limit=1`);
+        databaseChecked = true;
+        const user = records[0];
+        if (!user || user.password !== values.password) throw new Error("Invalid email or password");
+        storeDemoRole(user.role ?? "Student");
+        toast.success("Signed in successfully");
+        window.location.href = rolePath(user.role);
+        return;
+      } catch (databaseError) {
+        if (databaseChecked) throw databaseError;
+      }
       const response = await supabaseSignIn({ email: values.email, password: values.password });
       const session = response.session ?? (response.access_token && response.refresh_token ? response as SupabaseSession : null);
       if (session) {
