@@ -138,6 +138,17 @@ const profileDefaults = {
   resume: "https://drive.google.com/aarav-resume",
   github: "github.com/aarav-sharma",
   leetcode: "leetcode.com/aaravcodes",
+  designation: "Assistant Professor",
+  employeeId: "FAC-2048",
+  subjectsTaught: "Data Structures, Machine Learning",
+  officeHours: "Monday–Friday, 2:00–4:00 PM",
+  contactEmail: "faculty@university.edu",
+  companyName: "Northstar AI",
+  jobTitle: "Talent Acquisition Partner",
+  industrySector: "Technology",
+  workEmail: "recruiting@northstar.ai",
+  officeLocation: "Bengaluru, India",
+  hiringPreferences: "Software engineering, data, and product talent for campus roles.",
 };
 
 type ProfileValues = typeof profileDefaults;
@@ -415,5 +426,5 @@ export default function Home() {
     clearStoredSession();
     window.location.href = "/auth/login";
   };
-  return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
+  return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace role={role === "Teacher" || role === "Recruiter" ? role : "Student"} values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
 }
