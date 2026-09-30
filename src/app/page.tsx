@@ -14,6 +14,7 @@ import { NotificationsPopover } from "@/components/notifications-popover";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
+import { getCurrentUser, getInitials } from "@/lib/current-user";
 import {
   Activity,
   ArrowUpRight,
@@ -243,7 +244,10 @@ function Sidebar({
 }
 
 function Topbar({ role, onMenu, displayName, onProfile, onLogout }: { role: Role; onMenu: () => void; displayName: string; onProfile: () => void; onLogout: () => void }) {
-  const initials = profileInitials(displayName);
+  const [currentUser, setCurrentUser] = useState(getCurrentUser);
+  useEffect(() => { const sync = () => setCurrentUser(getCurrentUser()); window.addEventListener("current-user-changed", sync); return () => window.removeEventListener("current-user-changed", sync); }, []);
+  const activeName = currentUser?.name || displayName;
+  const initials = getInitials(activeName);
   return (
     <header className="relative z-40 flex h-[76px] items-center justify-between overflow-visible border-b border-slate-200/80 bg-white/90 px-5 backdrop-blur md:px-8">
       <div className="flex items-center gap-3">

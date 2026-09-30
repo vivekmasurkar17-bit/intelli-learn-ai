@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storeDemoRole, storeSession, supabaseRequest, supabaseResetPassword, supabaseSignIn, supabaseSignUp, type SupabaseSession } from "@/lib/supabase";
+import { setCurrentUser } from "@/lib/current-user";
 
 type AuthMode = "login" | "register" | "forgot";
 type AuthValues = { name: string; email: string; password: string; role: string; department: string };
@@ -22,7 +23,7 @@ const rolePath = (role: string | null | undefined) => {
   const normalized = role?.toLowerCase().replace(/\s+/g, "_");
   if (normalized === "teacher") return "/teacher";
   if (normalized === "recruiter") return "/recruiter";
-  if (normalized === "placement_officer") return "/placement-officer";
+  if (normalized === "placement_officer") return "/placement";
   if (normalized === "admin") return "/admin";
   return "/student";
 };
@@ -70,11 +71,11 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
       }
       let databaseChecked = false;
       try {
-        const records = await supabaseRequest<Array<{ id: string; name: string; email: string; password?: string; role: string | null; department: string | null }>>(`users?email=eq.${encodeURIComponent(values.email)}&select=id,name,email,password,role,department&limit=1`);
+        const records = await supabaseRequest<Array<{ id: string; name: string; full_name?: string; email: string; password?: string; role: string | null; department: string | null; avatar_url?: string | null }>>(`users?email=eq.${encodeURIComponent(values.email)}&select=id,name,full_name,email,password,role,department,avatar_url&limit=1`);
         databaseChecked = true;
         const user = records.find((record) => record.email.toLowerCase() === values.email.trim().toLowerCase());
         if (!user || user.password !== values.password) throw new Error("Invalid email or password");
-        window.localStorage.setItem("intellilearn-current-user", JSON.stringify(user));
+        setCurrentUser({ id: user.id, name: user.name || user.full_name || user.email, full_name: user.full_name, email: user.email, role: user.role ?? "Student", department: user.department ?? "", avatar_url: user.avatar_url ?? null });
         storeDemoRole(user.role ?? "Student");
         toast.success("Signed in successfully");
         window.location.href = `${rolePath(user.role)}#${String(user.role).toLowerCase().replace(/\s+/g, "_") === "admin" ? "admin-users" : "overview"}`;
@@ -84,7 +85,7 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
       }
       const localUser = (() => { try { return JSON.parse(window.localStorage.getItem("intellilearn-local-user") ?? "null") as { name: string; email: string; role: string; department?: string; password?: string } | null; } catch { return null; } })();
       if (localUser && localUser.email.toLowerCase() === values.email.trim().toLowerCase() && localUser.password === values.password) {
-        window.localStorage.setItem("intellilearn-current-user", JSON.stringify(localUser));
+        setCurrentUser(localUser);
         storeDemoRole(localUser.role);
         window.location.href = `${rolePath(localUser.role)}#${localUser.role.toLowerCase() === "admin" ? "admin-users" : "overview"}`;
         return;
