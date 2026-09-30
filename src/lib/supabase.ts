@@ -90,7 +90,10 @@ export async function supabaseRequest<T>(path: string, options: RequestInit = {}
   if (!hasSupabaseConfig) throw new Error("Supabase is not configured. Add the public project URL and anon key to the environment.");
   const session = getStoredSession();
   const response = await fetch(`${supabaseConfig.url}/rest/v1/${path}`, { ...options, headers: { apikey: supabaseConfig.anonKey, Authorization: `Bearer ${accessToken ?? session?.access_token ?? supabaseConfig.anonKey}`, "Content-Type": "application/json", ...(options.headers ?? {}) } });
-  if (!response.ok) throw new Error(`Supabase request failed with status ${response.status}.`);
+  if (!response.ok) {
+    const responseBody = await response.text().catch(() => "");
+    throw new Error(`Supabase request failed with status ${response.status}: ${responseBody}`);
+  }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
 }
