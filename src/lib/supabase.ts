@@ -71,7 +71,8 @@ export async function supabaseAuthRequest<T>(path: string, body: Record<string, 
     const error = await response.json().catch(() => null) as { msg?: string; error_description?: string; message?: string } | null;
     throw new Error(error?.error_description ?? error?.msg ?? error?.message ?? "Supabase authentication failed.");
   }
-  return response.json() as Promise<T>;
+  const responseText = await response.text();
+  return (responseText ? JSON.parse(responseText) : {}) as T;
 }
 
 export async function supabaseSignUp(input: AuthInput) {
@@ -95,5 +96,6 @@ export async function supabaseRequest<T>(path: string, options: RequestInit = {}
     throw new Error(`Supabase request failed with status ${response.status}: ${responseBody}`);
   }
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const responseText = await response.text();
+  return (responseText ? JSON.parse(responseText) : {}) as T;
 }

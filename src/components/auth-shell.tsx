@@ -74,7 +74,18 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
     e.preventDefault(); setError("");
     try {
       if (mode === "forgot") { await supabaseResetPassword(values.email); toast.success("Check your inbox for a reset link"); return; }
-      if (mode === "register") { const name = values.name.trim() || values.email.split("@")[0]; try { await supabaseSignUp({ email: values.email, password: values.password, fullName: name, role: values.role, department: values.department }); } catch {} await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name, full_name: name, email: values.email, role: values.role.toLowerCase().replace(/\s+/g, "_"), department: values.department, password: values.password, status: "Active" }) }); const user = { name, full_name: name, email: values.email, role: values.role, department: values.department, password: values.password }; resetClientSession(); setCurrentUser(user); storeDemoRole(values.role); window.location.href = rolePath(values.role); return; }
+      if (mode === "register") {
+        const fullName = values.name.trim() || values.email.split("@")[0];
+        const email = values.email.trim().toLowerCase();
+        const password = values.password;
+        const role = values.role.toLowerCase();
+        const department = values.department;
+        await supabaseSignUp({ email, password, fullName, role, department });
+        await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: fullName, full_name: fullName, email, password, role, department, status: "Active" }) });
+        toast.success("Account created successfully! Please sign in.");
+        window.location.href = "/auth/login";
+        return;
+      }
       const rows = await supabaseRequest<Array<{ id: string; name?: string; full_name?: string; email: string; password?: string; role: string | null; department: string | null; avatar_url?: string | null }>>(`users?email=eq.${encodeURIComponent(values.email)}&select=id,name,full_name,email,password,role,department,avatar_url&limit=1`);
       const user = rows.find(row => row.email.toLowerCase() === values.email.trim().toLowerCase());
       if (!user || user.password !== values.password) throw new Error("Invalid email or password");
