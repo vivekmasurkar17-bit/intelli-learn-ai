@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { RecruiterDashboard, type RecruiterView } from "@/components/recruiter-dashboard";
 import { PlacementOfficerDashboard } from "@/components/operations-dashboards";
 import { AdminConsoleInteractive } from "@/components/admin-console";
+import { TeacherPerformanceHub } from "@/components/teacher-performance-hub";
 import { BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Link2, MessageCircle, Plus, Send, TrendingUp, Upload, UserCheck, UsersRound, X } from "lucide-react";
 import { fulfillRequest, getRequests, saveMaterial, type MaterialRequest, type MentorshipMaterial, subjectMarks } from "@/lib/mentorship-store";
 
@@ -110,6 +111,6 @@ export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "teacher-classes") return <ClassesView />;
   if (view === "teacher-assignments") return <AssignmentsView />;
   if (view === "teacher-progress") return <ProgressView />;
-  if (view === "teacher-performance") return <PerformanceHub />;
+  if (view === "teacher-performance") return <TeacherPerformanceHub />;
   return <ResourcesView />;
 }
