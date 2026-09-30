@@ -244,8 +244,8 @@ function Sidebar({
 }
 
 function Topbar({ role, onMenu, displayName, onProfile, onLogout }: { role: Role; onMenu: () => void; displayName: string; onProfile: () => void; onLogout: () => void }) {
-  const [currentUser, setCurrentUser] = useState(getCurrentUser);
-  useEffect(() => { const sync = () => setCurrentUser(getCurrentUser()); window.addEventListener("current-user-changed", sync); return () => window.removeEventListener("current-user-changed", sync); }, []);
+  const [currentUser, setCurrentUser] = useState<ReturnType<typeof getCurrentUser>>(null);
+  useEffect(() => { const sync = () => setCurrentUser(getCurrentUser()); sync(); window.addEventListener("current-user-changed", sync); return () => window.removeEventListener("current-user-changed", sync); }, []);
   const activeName = currentUser?.name || displayName;
   const initials = getInitials(activeName);
   return (
