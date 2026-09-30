@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { storeDemoRole, storeSession, supabaseRequest, supabaseResetPassword, supabaseSignIn, supabaseSignUp, type SupabaseSession } from "@/lib/supabase";
-import { setCurrentUser } from "@/lib/current-user";
+import { resetClientSession, setCurrentUser } from "@/lib/current-user";
 
 type AuthMode = "login" | "register" | "forgot";
 type AuthValues = { name: string; email: string; password: string; role: string; department: string };
@@ -75,6 +75,7 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
         databaseChecked = true;
         const user = records.find((record) => record.email.toLowerCase() === values.email.trim().toLowerCase());
         if (!user || user.password !== values.password) throw new Error("Invalid email or password");
+        resetClientSession();
         setCurrentUser({ id: user.id, name: user.name || user.full_name || user.email, full_name: user.full_name, email: user.email, role: user.role ?? "Student", department: user.department ?? "", avatar_url: user.avatar_url ?? null });
         storeDemoRole(user.role ?? "Student");
         toast.success("Signed in successfully");
@@ -85,6 +86,7 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
       }
       const localUser = (() => { try { return JSON.parse(window.localStorage.getItem("intellilearn-local-user") ?? "null") as { name: string; email: string; role: string; department?: string; password?: string } | null; } catch { return null; } })();
       if (localUser && localUser.email.toLowerCase() === values.email.trim().toLowerCase() && localUser.password === values.password) {
+        resetClientSession();
         setCurrentUser(localUser);
         storeDemoRole(localUser.role);
         window.location.href = `${rolePath(localUser.role)}#${localUser.role.toLowerCase() === "admin" ? "admin-users" : "overview"}`;

@@ -14,7 +14,7 @@ import { NotificationsPopover } from "@/components/notifications-popover";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
-import { getCurrentUser, getInitials } from "@/lib/current-user";
+import { getCurrentUser, getInitials, resetClientSession } from "@/lib/current-user";
 import {
   Activity,
   ArrowUpRight,
@@ -442,6 +442,11 @@ export default function Home() {
   };
   const handleLogout = () => {
     clearStoredSession();
+    resetClientSession();
+    setProfile(profileDefaults);
+    setCertifications([]);
+    setProfileSaved(false);
+    setProfileErrors({});
     window.location.href = "/auth/login";
   };
   return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace role={role === "Teacher" || role === "Recruiter" ? role : "Student"} values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
