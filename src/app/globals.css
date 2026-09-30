@@ -47,5 +47,14 @@
   .text-balance { text-wrap: balance; }
 }
 
+@keyframes auth-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.auth-float {
+  animation: auth-float 5s ease-in-out infinite;
+}
+
 /* The auth shell reserves this row only for its removed home navigation. */
 main > section:last-child > div:first-child:has(a[href="/"]) { display: none; }
