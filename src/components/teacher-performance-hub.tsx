@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BarChart3, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,9 +36,14 @@ function getAssignedSubjects() {
 }
 
 export function TeacherPerformanceHub() {
-  const assignedSubjects = getAssignedSubjects();
-  const [activeSubject, setActiveSubject] = useState(assignedSubjects[0] ?? "");
+  const [assignedSubjects, setAssignedSubjects] = useState<string[]>([]);
+  const [activeSubject, setActiveSubject] = useState("");
   const [filter, setFilter] = useState<Filter>("All Students");
+  useEffect(() => {
+    const subjects = getAssignedSubjects();
+    setAssignedSubjects(subjects);
+    setActiveSubject(subjects[0] ?? "");
+  }, []);
   const [selected, setSelected] = useState<string[]>([]);
   const [modalStudents, setModalStudents] = useState<Row[] | null>(null);
   const [materialType, setMaterialType] = useState<MentorshipMaterial["type"]>("Note");

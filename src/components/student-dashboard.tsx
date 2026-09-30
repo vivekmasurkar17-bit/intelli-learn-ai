@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
@@ -48,7 +48,13 @@ export function PerformanceAndMentorship() {
   const [topic, setTopic] = useState("");
   const [materialSubject, setMaterialSubject] = useState("All subjects");
   const [materialType, setMaterialType] = useState("All types");
-  const [materials, setMaterials] = useState<MentorshipMaterial[]>(getMaterials);
+  const [materials, setMaterials] = useState<MentorshipMaterial[]>([]);
+  useEffect(() => {
+    const syncMaterials = () => setMaterials(getMaterials());
+    syncMaterials();
+    window.addEventListener("mentorship-updated", syncMaterials);
+    return () => window.removeEventListener("mentorship-updated", syncMaterials);
+  }, []);
   const filteredMaterials = materials.filter((material) => (materialSubject === "All subjects" || material.subject === materialSubject) && (materialType === "All types" || material.type === materialType));
   const sendRequest = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
