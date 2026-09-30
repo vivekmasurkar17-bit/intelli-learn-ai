@@ -60,23 +60,34 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
         } catch {
           await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ full_name: values.name, email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, status: "Active" }) });
         }
+        const createdUser = { name: values.name, email: values.email, role: values.role, department: values.department, password: values.password };
+        window.localStorage.setItem("intellilearn-current-user", JSON.stringify(createdUser));
+        window.localStorage.setItem("intellilearn-local-user", JSON.stringify(createdUser));
         storeDemoRole(values.role);
         toast.success("Account created successfully!");
-        window.location.href = rolePath(values.role);
+        window.location.href = `${rolePath(values.role)}#${values.role.toLowerCase() === "admin" ? "admin-users" : "overview"}`;
         return;
       }
       let databaseChecked = false;
       try {
         const records = await supabaseRequest<Array<{ id: string; name: string; email: string; password?: string; role: string | null; department: string | null }>>(`users?email=eq.${encodeURIComponent(values.email)}&select=id,name,email,password,role,department&limit=1`);
         databaseChecked = true;
-        const user = records[0];
+        const user = records.find((record) => record.email.toLowerCase() === values.email.trim().toLowerCase());
         if (!user || user.password !== values.password) throw new Error("Invalid email or password");
+        window.localStorage.setItem("intellilearn-current-user", JSON.stringify(user));
         storeDemoRole(user.role ?? "Student");
         toast.success("Signed in successfully");
-        window.location.href = rolePath(user.role);
+        window.location.href = `${rolePath(user.role)}#${String(user.role).toLowerCase().replace(/\s+/g, "_") === "admin" ? "admin-users" : "overview"}`;
         return;
       } catch (databaseError) {
         if (databaseChecked) throw databaseError;
+      }
+      const localUser = (() => { try { return JSON.parse(window.localStorage.getItem("intellilearn-local-user") ?? "null") as { name: string; email: string; role: string; department?: string; password?: string } | null; } catch { return null; } })();
+      if (localUser && localUser.email.toLowerCase() === values.email.trim().toLowerCase() && localUser.password === values.password) {
+        window.localStorage.setItem("intellilearn-current-user", JSON.stringify(localUser));
+        storeDemoRole(localUser.role);
+        window.location.href = `${rolePath(localUser.role)}#${localUser.role.toLowerCase() === "admin" ? "admin-users" : "overview"}`;
+        return;
       }
       const response = await supabaseSignIn({ email: values.email, password: values.password });
       const session = response.session ?? (response.access_token && response.refresh_token ? response as SupabaseSession : null);
@@ -84,16 +95,18 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
         storeSession(session);
         let activeRole = String(session.user.user_metadata?.role ?? "student");
         try { const profiles = await supabaseRequest<{ role: string | null }[]>(`profiles?id=eq.${encodeURIComponent(session.user.id)}&select=role`, {}, session.access_token); activeRole = profiles[0]?.role ?? activeRole; } catch { /* metadata fallback */ }
-        window.location.href = rolePath(activeRole);
+        window.location.href = `${rolePath(activeRole)}#${activeRole.toLowerCase() === "admin" ? "admin-users" : "overview"}`;
         return;
       }
       setStatus("success");
     } catch (error) {
       if (mode === "register") {
+        const localUser = { name: values.name, email: values.email, role: values.role, department: values.department, password: values.password };
         storeDemoRole(values.role);
-        window.localStorage.setItem("intellilearn-local-user", JSON.stringify({ name: values.name, email: values.email, role: values.role, department: values.department }));
+        window.localStorage.setItem("intellilearn-local-user", JSON.stringify(localUser));
+        window.localStorage.setItem("intellilearn-current-user", JSON.stringify(localUser));
         toast.success("Account created successfully!");
-        window.location.href = rolePath(values.role);
+        window.location.href = `${rolePath(values.role)}#${values.role.toLowerCase() === "admin" ? "admin-users" : "overview"}`;
         return;
       }
       setStatus("error");

@@ -326,6 +326,16 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    const currentUser = window.localStorage.getItem("intellilearn-current-user");
+    if (currentUser) {
+      try {
+        const user = JSON.parse(currentUser) as { name?: string; email?: string; department?: string };
+        const [firstName, ...lastNameParts] = (user.name ?? "").trim().split(/\s+/);
+        setProfile((current) => ({ ...current, firstName: firstName || current.firstName, lastName: lastNameParts.join(" ") || current.lastName, email: user.email || current.email, department: user.department || current.department }));
+      } catch {
+        window.localStorage.removeItem("intellilearn-current-user");
+      }
+    }
     const storedProfile = window.localStorage.getItem("intellilearn-profile");
     if (storedProfile) {
       try {
