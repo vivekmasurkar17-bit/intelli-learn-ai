@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Activity, CheckCircle2, Search, Settings, ShieldCheck, UsersRound } from "lucide-react";
+import { Activity, BarChart3, CheckCircle2, Search, Settings, ShieldCheck, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
