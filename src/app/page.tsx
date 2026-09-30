@@ -72,6 +72,7 @@ const roleItems: Record<Role, NavItem[]> = {
     { label: "My classes", icon: BookOpen, view: "teacher-classes" },
     { label: "Assignments", icon: ClipboardCheck, view: "teacher-assignments" },
     { label: "Student progress", icon: TrendingUp, view: "teacher-progress" },
+    { label: "Performance & focus", icon: BarChart3, view: "teacher-performance" },
     { label: "Resources", icon: FileText, view: "teacher-resources" },
   ],
   "Placement Officer": [
