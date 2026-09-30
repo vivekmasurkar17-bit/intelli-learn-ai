@@ -149,6 +149,10 @@ const profileDefaults = {
   workEmail: "recruiting@northstar.ai",
   officeLocation: "Bengaluru, India",
   hiringPreferences: "Software engineering, data, and product talent for campus roles.",
+  adminId: "ADM-001",
+  accessLevel: "Super Admin - Full System Access",
+  securityClearance: "Verified · High",
+  emergencyContact: "+91 90000 00000",
 };
 
 type ProfileValues = typeof profileDefaults;
