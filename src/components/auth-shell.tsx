@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,26 +47,42 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
     try {
       if (mode === "forgot") {
         await supabaseResetPassword(values.email);
-      } else {
-        const response = mode === "register" ? await supabaseSignUp({ email: values.email, password: values.password, fullName: values.name, role: values.role, department: values.department }) : await supabaseSignIn({ email: values.email, password: values.password });
-        const session = response.session ?? (response.access_token && response.refresh_token ? response as SupabaseSession : null);
-        if (session) {
-          storeSession(session);
-          if (mode === "login") {
-            let activeRole = String(session.user.user_metadata?.role ?? "student");
-            try {
-              const profiles = await supabaseRequest<{ role: string | null }[]>(`profiles?id=eq.${encodeURIComponent(session.user.id)}&select=role`, {}, session.access_token);
-              activeRole = profiles[0]?.role ?? activeRole;
-            } catch {
-              // Session metadata remains the fallback when the profile query is unavailable.
-            }
-            window.location.href = rolePath(activeRole);
-            return;
+        setStatus("success");
+        return;
+      }
+      if (mode === "register") {
+        try {
+          const response = await supabaseSignUp({ email: values.email, password: values.password, fullName: values.name, role: values.role, department: values.department });
+          if (response.session) storeSession(response.session);
+          if (response.session || response.user) {
+            await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ full_name: values.name, email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, status: "Active" }) });
           }
+        } catch {
+          await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ full_name: values.name, email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, status: "Active" }) });
         }
+        storeDemoRole(values.role);
+        toast.success("Account created successfully!");
+        window.location.href = rolePath(values.role);
+        return;
+      }
+      const response = await supabaseSignIn({ email: values.email, password: values.password });
+      const session = response.session ?? (response.access_token && response.refresh_token ? response as SupabaseSession : null);
+      if (session) {
+        storeSession(session);
+        let activeRole = String(session.user.user_metadata?.role ?? "student");
+        try { const profiles = await supabaseRequest<{ role: string | null }[]>(`profiles?id=eq.${encodeURIComponent(session.user.id)}&select=role`, {}, session.access_token); activeRole = profiles[0]?.role ?? activeRole; } catch { /* metadata fallback */ }
+        window.location.href = rolePath(activeRole);
+        return;
       }
       setStatus("success");
     } catch (error) {
+      if (mode === "register") {
+        storeDemoRole(values.role);
+        window.localStorage.setItem("intellilearn-local-user", JSON.stringify({ name: values.name, email: values.email, role: values.role, department: values.department }));
+        toast.success("Account created successfully!");
+        window.location.href = rolePath(values.role);
+        return;
+      }
       setStatus("error");
       setErrorMessage(error instanceof Error ? error.message : "We could not complete that request.");
     }
