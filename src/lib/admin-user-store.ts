@@ -1,23 +1,11 @@
+import { hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
+
 export type AdminRole = "Student" | "Teacher" | "Recruiter" | "Placement Officer" | "Admin";
 export type AdminUser = { name: string; email: string; role: AdminRole; status: "Active" | "Suspended" | "Pending" };
-
 const storageKey = "intellilearn-admin-users";
-const defaults: AdminUser[] = [
-  { name: "Aarav Sharma", email: "aarav@university.edu", role: "Student", status: "Active" },
-  { name: "Dr. Meera Iyer", email: "meera@university.edu", role: "Teacher", status: "Active" },
-  { name: "Priya Nair", email: "priya@vertexlabs.com", role: "Recruiter", status: "Active" },
-  { name: "Rohan Kapoor", email: "rohan@university.edu", role: "Placement Officer", status: "Active" },
-  { name: "Anika Rao", email: "anika@university.edu", role: "Admin", status: "Active" },
-];
-
-export function getAdminUsers() {
-  if (typeof window === "undefined") return defaults;
-  const stored = window.localStorage.getItem(storageKey);
-  if (!stored) return defaults;
-  try { return JSON.parse(stored) as AdminUser[]; } catch { window.localStorage.removeItem(storageKey); return defaults; }
-}
-
-export function setAdminUsers(users: AdminUser[]) {
-  window.localStorage.setItem(storageKey, JSON.stringify(users));
-  window.dispatchEvent(new Event("admin-users-changed"));
-}
+const defaults: AdminUser[] = [{ name: "Aarav Sharma", email: "aarav@university.edu", role: "Student", status: "Active" }, { name: "Dr. Meera Iyer", email: "meera@university.edu", role: "Teacher", status: "Active" }, { name: "Priya Nair", email: "priya@vertexlabs.com", role: "Recruiter", status: "Active" }, { name: "Rohan Kapoor", email: "rohan@university.edu", role: "Placement Officer", status: "Active" }, { name: "Anika Rao", email: "anika@university.edu", role: "Admin", status: "Active" }];
+let remoteLoadStarted = false;
+function notify() { window.dispatchEvent(new Event("admin-users-changed")); }
+function toAdminUser(row: { full_name?: string; name?: string; email: string; role?: string | null; status?: string | null }): AdminUser { const role = row.role === "teacher" ? "Teacher" : row.role === "recruiter" ? "Recruiter" : row.role === "placement_officer" ? "Placement Officer" : row.role === "admin" ? "Admin" : (row.role as AdminRole) || "Student"; return { name: row.full_name || row.name || row.email, email: row.email, role, status: row.status === "Suspended" || row.status === "Pending" ? row.status : "Active" }; }
+export function getAdminUsers() { if (typeof window === "undefined") return defaults; const stored = window.localStorage.getItem(storageKey); if (!remoteLoadStarted && hasSupabaseConfig) { remoteLoadStarted = true; void supabaseRequest<Array<{ full_name?: string; name?: string; email: string; role?: string | null; status?: string | null }>>("users?select=full_name,name,email,role,status&order=email").then((rows) => { if (rows.length) { window.localStorage.setItem(storageKey, JSON.stringify(rows.map(toAdminUser))); notify(); } }).catch(() => undefined); } if (!stored) return defaults; try { return JSON.parse(stored) as AdminUser[]; } catch { window.localStorage.removeItem(storageKey); return defaults; } }
+export function setAdminUsers(users: AdminUser[]) { window.localStorage.setItem(storageKey, JSON.stringify(users)); notify(); if (hasSupabaseConfig) { void Promise.all(users.map((user) => supabaseRequest(`users?email=eq.${encodeURIComponent(user.email)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ full_name: user.name, role: user.role.toLowerCase().replace(/\s+/g, "_"), status: user.status, updated_at: new Date().toISOString() }) }).catch(() => undefined))); } }
