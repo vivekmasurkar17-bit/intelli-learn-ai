@@ -56,10 +56,10 @@ export function AuthShell({ mode }: { mode: AuthMode }) {
           const response = await supabaseSignUp({ email: values.email, password: values.password, fullName: values.name, role: values.role, department: values.department });
           if (response.session) storeSession(response.session);
           if (response.session || response.user) {
-            await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: values.name, full_name: values.name, email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, password: values.password, status: "Active" }) });
+            await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: values.name.trim() || values.email.split("@")[0], full_name: values.name.trim() || values.email.split("@")[0], email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, password: values.password, status: "Active" }) });
           }
         } catch {
-          await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: values.name, full_name: values.name, email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, password: values.password, status: "Active" }) });
+          await supabaseRequest("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: values.name.trim() || values.email.split("@")[0], full_name: values.name.trim() || values.email.split("@")[0], email: values.email, role: values.role.toLowerCase().replace(/\\s+/g, "_"), department: values.department, password: values.password, status: "Active" }) });
         }
         const createdUser = { name: values.name, email: values.email, role: values.role, department: values.department, password: values.password };
         window.localStorage.setItem("intellilearn-current-user", JSON.stringify(createdUser));
