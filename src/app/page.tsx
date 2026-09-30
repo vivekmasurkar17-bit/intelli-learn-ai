@@ -50,7 +50,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses" | "readiness" | "applications" | TeacherView;
+type View = "overview" | "profile" | "courses" | "readiness" | "applications" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | TeacherView;
 
 type NavItem = {
   label: string;
@@ -75,10 +75,10 @@ const roleItems: Record<Role, NavItem[]> = {
   ],
   "Placement Officer": [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
-    { label: "Student pool", icon: UsersRound },
-    { label: "Placement drives", icon: BriefcaseBusiness },
-    { label: "Readiness insights", icon: BarChart3 },
-    { label: "Partner companies", icon: Building2 },
+    { label: "Student pool", icon: UsersRound, view: "placement-students" },
+    { label: "Placement drives", icon: BriefcaseBusiness, view: "placement-drives" },
+    { label: "Readiness insights", icon: BarChart3, view: "placement-readiness" },
+    { label: "Partner companies", icon: Building2, view: "placement-companies" },
   ],
   Recruiter: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
@@ -222,7 +222,7 @@ function Sidebar({
           {roleItems[role].map(({ label, icon: Icon, view }) => {
             const isActive = view === activeView;
             return (
-              <button key={label} onClick={() => view && onNavigate(view)} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${isActive ? "bg-blue-500 text-white shadow-lg shadow-blue-950/25" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"}`}>
+              <button key={label} onClick={() => { if (view) { window.history.replaceState({}, "", `#${view}`); window.dispatchEvent(new Event("workspace-view-changed")); onNavigate(view); } }} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${isActive ? "bg-blue-500 text-white shadow-lg shadow-blue-950/25" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"}`}>
                 <Icon className={`size-[18px] ${isActive ? "text-blue-100" : "text-slate-500 group-hover:text-slate-300"}`} />
                 <span>{label}</span>
                 {isActive && <span className="ml-auto size-1.5 rounded-full bg-white" />}

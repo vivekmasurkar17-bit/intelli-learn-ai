@@ -3,9 +3,10 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { RecruiterDashboard, type RecruiterView } from "@/components/recruiter-dashboard";
+import { PlacementOfficerDashboard } from "@/components/operations-dashboards";
 import { BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Link2, Plus, TrendingUp, Upload, UserCheck, UsersRound, X } from "lucide-react";
 
-export type TeacherView = "teacher-classes" | "teacher-assignments" | "teacher-progress" | "teacher-resources" | RecruiterView;
+export type TeacherView = "teacher-classes" | "teacher-assignments" | "teacher-progress" | "teacher-resources" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | RecruiterView;
 
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
 
@@ -76,6 +77,7 @@ function ArrowUpRightIcon() {
 }
 
 export function TeacherWorkspace({ view }: { view: TeacherView }) {
+  if (view === "placement-students" || view === "placement-drives" || view === "placement-readiness" || view === "placement-companies") return <PlacementOfficerDashboard />;
   if (view === "recruiter-search" || view === "recruiter-open-roles" || view === "recruiter-shortlisted" || view === "recruiter-campus-visits") return <RecruiterDashboard view={view} />;
   if (view === "teacher-classes") return <ClassesView />;
   if (view === "teacher-assignments") return <AssignmentsView />;
