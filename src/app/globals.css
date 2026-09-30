@@ -34,26 +34,18 @@
     --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 223 47% 18%;
-    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-accent-foreground: 224 76% 48%;
     --sidebar-border: 223 35% 22%;
     --sidebar-ring: 217 91% 60%;
   }
-
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
-
-  ::selection {
-    @apply bg-blue-100 text-blue-900;
-  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+  ::selection { @apply bg-blue-100 text-blue-900; }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+  .text-balance { text-wrap: balance; }
 }
+
+/* The auth shell reserves this row only for its removed home navigation. */
+main > section:last-child > div:first-child:has(a[href="/"]) { display: none; }

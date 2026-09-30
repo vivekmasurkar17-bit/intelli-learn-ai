@@ -14,7 +14,7 @@ type AuthValues = { name: string; email: string; password: string; role: string;
 type AuthStatus = "idle" | "loading" | "success" | "error";
 
 const copy = {
-  login: { eyebrow: "Welcome back", title: "Continue your learning journey.", description: "Sign in to pick up where you left off and keep your goals moving.", action: "Sign in", footer: "New to IntelliLearn?", link: "Create an account" },
+  login: { eyebrow: "Welcome", title: "Continue your learning journey.", description: "Sign in to pick up where you left off and keep your goals moving.", action: "Sign in", footer: "New to IntelliLearn?", link: "Create an account" },
   register: { eyebrow: "Start with intent", title: "Build a smarter path forward.", description: "Create your workspace and let personalized learning meet your career goals.", action: "Create account", footer: "Already have an account?", link: "Sign in" },
   forgot: { eyebrow: "Reset access", title: "Let’s get you back in.", description: "Enter your university email and we’ll send a secure reset link.", action: "Send reset link", footer: "Remembered your password?", link: "Sign in" },
 };
