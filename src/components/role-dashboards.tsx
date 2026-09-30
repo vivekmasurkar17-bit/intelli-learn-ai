@@ -11,6 +11,7 @@ import { StudentDashboard as InteractiveStudentDashboard } from "@/components/st
 import { TeacherDashboard as InteractiveTeacherDashboard } from "@/components/teacher-dashboard";
 import { RecruiterDashboard as InteractiveRecruiterDashboard } from "@/components/recruiter-dashboard";
 import { AdminConsole, PlacementOfficerDashboard } from "@/components/operations-dashboards";
+import { AdminConsoleInteractive } from "@/components/admin-console";
 import {
   Activity,
   ArrowUpRight,
@@ -123,5 +124,5 @@ export function RoleDashboard({ role, onProfile, onLearning, displayName }: { ro
   if (role === "Teacher") return <InteractiveTeacherDashboard />;
   if (role === "Placement Officer") return <PlacementOfficerDashboard />;
   if (role === "Recruiter") return <div className="space-y-6"><InteractiveRecruiterDashboard view="recruiter-overview" /><ScorecardSnapshot audience="Recruiters" /></div>;
-  return <AdminConsole />;
+  return <AdminConsoleInteractive />;
 }

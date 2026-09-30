@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { RecruiterDashboard, type RecruiterView } from "@/components/recruiter-dashboard";
 import { PlacementOfficerDashboard } from "@/components/operations-dashboards";
+import { AdminConsoleInteractive } from "@/components/admin-console";
 import { BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Link2, Plus, TrendingUp, Upload, UserCheck, UsersRound, X } from "lucide-react";
 
 export type TeacherView = "teacher-classes" | "teacher-assignments" | "teacher-progress" | "teacher-resources" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | RecruiterView;
@@ -76,8 +77,9 @@ function ArrowUpRightIcon() {
   return <span className="text-sm font-bold text-slate-400">↗</span>;
 }
 
-export function TeacherWorkspace({ view }: { view: TeacherView }) {
+export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "placement-students" || view === "placement-drives" || view === "placement-readiness" || view === "placement-companies") return <PlacementOfficerDashboard />;
+  if (view === "admin-users" || view === "admin-roles" || view === "admin-reports" || view === "admin-settings") return <AdminConsoleInteractive />;
   if (view === "recruiter-search" || view === "recruiter-open-roles" || view === "recruiter-shortlisted" || view === "recruiter-campus-visits") return <RecruiterDashboard view={view} />;
   if (view === "teacher-classes") return <ClassesView />;
   if (view === "teacher-assignments") return <AssignmentsView />;

@@ -50,7 +50,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses" | "readiness" | "applications" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | TeacherView;
+type View = "overview" | "profile" | "courses" | "readiness" | "applications" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | "admin-users" | "admin-roles" | "admin-reports" | "admin-settings" | TeacherView;
 
 type NavItem = {
   label: string;
@@ -89,10 +89,10 @@ const roleItems: Record<Role, NavItem[]> = {
   ],
   Admin: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
-    { label: "User directory", icon: UsersRound },
-    { label: "Role management", icon: UserCog },
-    { label: "Reports", icon: BarChart3 },
-    { label: "System settings", icon: Settings },
+    { label: "User directory", icon: UsersRound, view: "admin-users" },
+    { label: "Role management", icon: UserCog, view: "admin-roles" },
+    { label: "Reports", icon: BarChart3, view: "admin-reports" },
+    { label: "System settings", icon: Settings, view: "admin-settings" },
   ],
 };
 
