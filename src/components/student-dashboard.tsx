@@ -4,12 +4,15 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { getStoredSession } from "@/lib/supabase";
+import { getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
+import { createNotification } from "@/lib/notifications";
 import { ImprovementPlanModal } from "@/components/improvement-plan-modal";
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, GraduationCap, Link2, MessageSquareText, PlayCircle, Sparkles, Target, UserRound, X } from "lucide-react";
 import { getMaterials, saveRequest, subjectMarks, type MentorshipMaterial } from "@/lib/mentorship-store";
 
 type SemesterRecord = { sgpa: number | null; attendance_percentage: number | null };
+type TargetedMaterialRecord = { id: string; student_id: string | null; subject: string; title: string; material_type?: string | null; type?: string | null; resource_url?: string | null; url?: string | null; teacher_name?: string | null; sender?: string | null; description?: string | null; created_at?: string | null };
+function normalizeMaterialType(material: TargetedMaterialRecord): MentorshipMaterial["type"] { const raw = `${material.material_type ?? material.type ?? "Note"}`.toLowerCase(); return raw.includes("video") ? "Video" : raw.includes("link") ? "Link" : "Note"; }
 type ActivityCategory = "Assignments" | "Quizzes" | "AI Tutor" | "Project milestones";
 type Activity = {
   id: string;
@@ -46,20 +49,34 @@ function ActivityHistory({ onClose, onOpenActivity }: { onClose: () => void; onO
 export function PerformanceAndMentorship() {
   const [requestSubject, setRequestSubject] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
+  const session = getStoredSession();
+  const materialPath = session ? `targeted_materials?or=(student_id.eq.${encodeURIComponent(session.user.id)},student_id.is.null)&select=*&order=created_at.desc` : "";
+  const materialQuery = useSupabaseQuery<TargetedMaterialRecord[]>(materialPath, [], { enabled: Boolean(session && hasSupabaseConfig), intervalMs: 8000 });
   const [materialSubject, setMaterialSubject] = useState("All subjects");
   const [materialType, setMaterialType] = useState("All types");
   const [materials, setMaterials] = useState<MentorshipMaterial[]>([]);
   useEffect(() => {
-    const syncMaterials = () => setMaterials(getMaterials());
+    const syncMaterials = () => {
+      const localMaterials = getMaterials();
+      const remoteMaterials = materialQuery.data.map((material) => ({ id: material.id, student: material.student_id ?? "Whole class", subject: material.subject, title: material.title, type: normalizeMaterialType(material), url: material.resource_url ?? material.url ?? "#", sender: material.teacher_name ?? material.sender ?? "Teacher", createdAt: material.created_at ? new Date(material.created_at).toLocaleDateString() : "Recently" }));
+      setMaterials([...remoteMaterials, ...localMaterials.filter((local) => !remoteMaterials.some((remote) => remote.id === local.id))]);
+    };
     syncMaterials();
     window.addEventListener("mentorship-updated", syncMaterials);
     return () => window.removeEventListener("mentorship-updated", syncMaterials);
-  }, []);
-  const filteredMaterials = materials.filter((material) => (materialSubject === "All subjects" || material.subject === materialSubject) && (materialType === "All types" || material.type === materialType));
-  const sendRequest = (event: FormEvent<HTMLFormElement>) => {
+  }, [materialQuery.data]);
+  const filteredMaterials = materials.filter((material) => (materialSubject === "All subjects" || material.subject.trim().toLowerCase() === materialSubject.trim().toLowerCase()) && (materialType === "All types" || material.type.toLowerCase() === materialType.toLowerCase()));
+  const sendRequest = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!requestSubject || !topic.trim()) return;
-    saveRequest({ id: `request-${Date.now()}`, student: "Aarav Sharma", subject: requestSubject, topic: topic.trim(), status: "Open", createdAt: "Just now" });
+    const requestTopic = topic.trim();
+    saveRequest({ id: `request-${Date.now()}`, student: "Aarav Sharma", subject: requestSubject, topic: requestTopic, status: "Open", createdAt: "Just now" });
+    if (hasSupabaseConfig) {
+      const teacherName = subjectMarks.find((mark) => mark.subject.toLowerCase() === requestSubject.toLowerCase())?.teacher;
+      const teacherRows = teacherName ? await supabaseRequest<Array<{ id: string }>>(`users?full_name=eq.${encodeURIComponent(teacherName)}&select=id&limit=1`).catch(() => []) : [];
+      const teacherId = teacherRows[0]?.id;
+      if (teacherId) await createNotification({ userId: teacherId, title: "New Personal Note Request", message: `A student requested personal notes for ${requestSubject}: ${requestTopic}`, actionUrl: "/teacher#teacher-performance" }).catch(() => undefined);
+    }
     toast.success(`Request sent to your ${requestSubject} teacher`);
     setRequestSubject(null); setTopic("");
   };

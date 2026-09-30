@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { BarChart3, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
-import { getStoredSession } from "@/lib/supabase";
+import { createNotification } from "@/lib/notifications";
+import { getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
 import { saveMaterial, type MentorshipMaterial } from "@/lib/mentorship-store";
 
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
@@ -55,11 +56,21 @@ export function TeacherPerformanceHub() {
   const belowAverageIds = rows.filter((row) => row.mark < 75).map((row) => row.id);
   const openModal = (students: Row[]) => { setModalStudents(students); setTitle(""); setDescription(""); setResource(""); };
   const toggleAll = () => setSelected(visibleRows.every((row) => selected.includes(row.id)) ? [] : visibleRows.map((row) => row.id));
-  const sendBatchMaterial = (event: FormEvent<HTMLFormElement>) => {
+  const sendBatchMaterial = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!modalStudents?.length || !title.trim() || !resource.trim()) return;
-    modalStudents.filter((row) => row.subject === activeSubject).forEach((row) => saveMaterial({ id: `batch-${Date.now()}-${row.id}`, student: row.name, subject: row.subject, title: `${title.trim()}${description.trim() ? ` — ${description.trim()}` : ""}`, type: materialType, url: resource.trim(), sender: "Dr. Meera Iyer", createdAt: "Just now" }));
-    toast.success(`Material sent to ${modalStudents.length} student${modalStudents.length === 1 ? "" : "s"} in ${activeSubject}`);
+    const targets = modalStudents.filter((row) => row.subject === activeSubject);
+    const teacher = getCurrentUser();
+    const teacherName = teacher?.name || "Teacher";
+    const materialTitle = `${title.trim()}${description.trim() ? ` — ${description.trim()}` : ""}`;
+    targets.forEach((row) => saveMaterial({ id: `batch-${Date.now()}-${row.id}`, student: row.name, subject: row.subject, title: materialTitle, type: materialType, url: resource.trim(), sender: teacherName, createdAt: "Just now" }));
+    if (hasSupabaseConfig) {
+      await Promise.all(targets.map(async (row) => {
+        await supabaseRequest("targeted_materials", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ student_id: row.id, teacher_id: teacher?.id ?? null, teacher_name: teacherName, subject: activeSubject, title: title.trim(), description: description.trim(), material_type: materialType === "Note" ? "Note PDF" : materialType === "Video" ? "Video URL" : "Practice Link", resource_url: resource.trim() }) }).catch(() => undefined);
+        await createNotification({ userId: row.id, title: "New Study Material Shared", message: `${teacherName} shared '${title.trim()}' for ${activeSubject}`, actionUrl: "/student#overview" }).catch(() => undefined);
+      }));
+    }
+    toast.success(`Material sent to ${targets.length} student${targets.length === 1 ? "" : "s"} in ${activeSubject}`);
     setModalStudents(null); setSelected([]);
   };
   const status = (mark: number) => mark < 50 ? "Needs Focus" : mark <= 75 ? "Average" : "Above Average";
