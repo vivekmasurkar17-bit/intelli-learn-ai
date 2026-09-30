@@ -319,6 +319,20 @@ export default function Home() {
   const currentDisplayName = displayName(profile);
 
   useEffect(() => {
+    const currentUser = getCurrentUser();
+    const storedSession = getStoredSession();
+    const storedDemoRole = getDemoRole();
+    const path = window.location.pathname;
+    const hasSession = Boolean(currentUser || storedSession || storedDemoRole);
+    if (!hasSession) { window.location.replace("/auth/login"); return; }
+    const activeRole = roleFromValue(currentUser?.role ?? storedSession?.user.user_metadata?.role ?? storedDemoRole);
+    const rolePath = activeRole === "Admin" ? "/admin#admin-users" : activeRole === "Teacher" ? "/teacher#overview" : activeRole === "Recruiter" ? "/recruiter#overview" : activeRole === "Placement Officer" ? "/placement#overview" : "/student#overview";
+    if (path === "/") { window.location.replace(rolePath); return; }
+    const allowed = activeRole === "Admin" ? path === "/admin" : activeRole === "Teacher" ? path === "/teacher" : activeRole === "Recruiter" ? path === "/recruiter" : activeRole === "Placement Officer" ? path === "/placement" || path === "/placement-officer" : path === "/student";
+    if (!allowed) window.location.replace(rolePath);
+  }, []);
+
+  useEffect(() => {
     const syncClientSession = () => {
       setSession(getStoredSession());
       setDemoRole(getDemoRole());
