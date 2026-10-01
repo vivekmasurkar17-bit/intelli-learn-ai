@@ -8,11 +8,12 @@ import { PlacementOfficerDashboard } from "@/components/operations-dashboards";
 import { AdminConsoleInteractive } from "@/components/admin-console";
 import { TeacherPerformanceHub } from "@/components/teacher-performance-hub";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
+import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
 import { StudentAssignmentPortal, TeacherAssignmentPortal } from "@/components/assignment-portal";
 import { BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Link2, MessageCircle, Plus, Send, TrendingUp, Upload, UserCheck, UsersRound, X } from "lucide-react";
 import { fulfillRequest, getRequests, saveMaterial, type MaterialRequest, type MentorshipMaterial, subjectMarks } from "@/lib/mentorship-store";
 
-export type TeacherView = "student-assignments" | "teacher-classes" | "teacher-assignments" | "teacher-progress" | "teacher-attendance" | "teacher-performance" | "teacher-resources" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | RecruiterView;
+export type TeacherView = "student-assignments" | "student-analytics" | "teacher-classes" | "teacher-assignments" | "teacher-progress" | "teacher-attendance" | "teacher-performance" | "teacher-resources" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | RecruiterView;
 
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
 
@@ -116,6 +117,7 @@ export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "teacher-progress") return <ProgressView />;
   if (view === "teacher-attendance") return <AttendanceWorkspace role="Teacher" />;
   if (view === "attendance") return <AttendanceWorkspace role="Student" />;
+  if (view === "student-analytics") return <StudentAnalyticsWorkspace />;
   if (view === "teacher-performance") return <TeacherPerformanceHub />;
   return <ResourcesView />;
 }

@@ -14,6 +14,7 @@ import { ReadinessSuite } from "@/components/readiness-suite";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
+import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import { getSelectedLesson } from "@/lib/learning-paths";
@@ -54,7 +55,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses" | "attendance" | "readiness" | "applications" | "student-assignments" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | "admin-users" | "admin-roles" | "admin-reports" | "admin-settings" | TeacherView;
+type View = "overview" | "profile" | "courses" | "attendance" | "student-analytics" | "readiness" | "applications" | "student-assignments" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | "admin-users" | "admin-roles" | "admin-reports" | "admin-settings" | TeacherView;
 
 type NavItem = {
   label: string;
@@ -68,6 +69,7 @@ const roleItems: Record<Role, NavItem[]> = {
     { label: "My profile", icon: UserRound, view: "profile" },
     { label: "Learning plan", icon: BookOpen, view: "courses" },
     { label: "Attendance", icon: CalendarDays, view: "attendance" },
+    { label: "Student Analytics", icon: BarChart3, view: "student-analytics" },
     { label: "Career readiness", icon: Target, view: "readiness" },
     { label: "Applications", icon: BriefcaseBusiness, view: "applications" },
     { label: "Assignments", icon: ClipboardCheck, view: "student-assignments" },
@@ -78,6 +80,7 @@ const roleItems: Record<Role, NavItem[]> = {
     { label: "Assignments", icon: ClipboardCheck, view: "teacher-assignments" },
     { label: "Student progress", icon: TrendingUp, view: "teacher-progress" },
     { label: "Attendance", icon: CalendarDays, view: "teacher-attendance" },
+    { label: "Student Analytics", icon: BarChart3, view: "student-analytics" },
     { label: "Performance & focus", icon: BarChart3, view: "teacher-performance" },
     { label: "Resources", icon: FileText, view: "teacher-resources" },
   ],

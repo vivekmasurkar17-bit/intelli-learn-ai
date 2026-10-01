@@ -17,7 +17,7 @@ type SupabaseAuthResponse = Partial<SupabaseSession> & { user: SupabaseUser; ses
 export type AuthInput = { email: string; password: string; fullName?: string; role?: string; department?: string };
 
 export const supabaseConfig = {
-  url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://bbdewwszdbrygkxqwdff.supabase.co",
   anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
   profileId: process.env.NEXT_PUBLIC_SUPABASE_PROFILE_ID ?? "",
 };
