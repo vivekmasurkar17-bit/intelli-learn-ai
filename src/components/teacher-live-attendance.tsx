@@ -15,10 +15,9 @@ type Log = { id: string; student_id: string; student_name: string; roll_number: 
 export function TeacherLiveAttendance() {
   const metadata = getStoredSession()?.user.user_metadata ?? {};
   const user = getCurrentUser();
-  const userId = user?.id ?? getStoredSession()?.user.id;
-  const profile = useSupabaseQuery<Array<{ subject_name?: string; department?: string }>>(userId ? `users?id=eq.${encodeURIComponent(userId)}&select=subject_name,department&limit=1` : "", [], { enabled: !!userId && hasSupabaseConfig });
-  const subject = String(metadata.subject_name ?? metadata.subjectName ?? profile.data[0]?.subject_name ?? profile.data[0]?.department ?? user?.department ?? "").trim();
-  const rows = useSupabaseQuery<StudentAnalyticsRecord[]>(subject ? `student_analytics?subject_name=eq.${encodeURIComponent(subject)}&select=*&order=student_name.asc&limit=1000` : "", [], { enabled: !!subject && hasSupabaseConfig, intervalMs: 15000 });
+  const subject = String(metadata.subject_name ?? metadata.subjectName ?? metadata.subject ?? user?.department ?? "").trim();
+  const subjectFilter = encodeURIComponent(`(subject_name.eq.${subject},department.eq.${subject})`);
+  const rows = useSupabaseQuery<StudentAnalyticsRecord[]>(subject ? `student_analytics?or=${subjectFilter}&select=*&order=student_name.asc&limit=1000` : "", [], { enabled: !!subject && hasSupabaseConfig, intervalMs: 15000 });
   const [session, setSession] = useState<Session | null>(null);
   const [remaining, setRemaining] = useState(0);
   const [logs, setLogs] = useState<Log[]>([]);

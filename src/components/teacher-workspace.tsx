@@ -119,7 +119,7 @@ export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "teacher-classes" || view === "teacher-assignments" || view === "teacher-progress") return <TeacherAnalyticsDashboard view={view} />;
 
   if (view === "attendance") return <AttendanceWorkspace role="Student" />;
-  if (view === "student-analytics") return <StudentAnalyticsWorkspace />;
+  if (view === "student-analytics") return <StudentAnalyticsWorkspace teacherScoped />;
   if (view === "teacher-performance") return <TeacherAnalyticsDashboard view={view} />;
   return <TeacherResourcesWorkspace />;
 }

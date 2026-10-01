@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { BarChart3, Search, UsersRound } from "lucide-react";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { supabaseConfig, hasSupabaseConfig } from "@/lib/supabase";
+import { supabaseConfig, hasSupabaseConfig, getStoredSession } from "@/lib/supabase";
+import { getCurrentUser } from "@/lib/current-user";
 
 export type StudentAnalyticsRecord = {
   id?: string | number;
@@ -27,13 +28,18 @@ const performanceStatus = (record: StudentAnalyticsRecord) => {
   return "Average";
 };
 
-export function StudentAnalyticsWorkspace() {
+export function StudentAnalyticsWorkspace({ teacherScoped = false }: { teacherScoped?: boolean }) {
+  const metadata = getStoredSession()?.user.user_metadata ?? {};
+  const assignedSubjects = [metadata.subject_name, metadata.subjectName, metadata.subject, metadata.subjects_taught, metadata.subjectsTaught, metadata.assigned_subjects].flatMap((value) => Array.isArray(value) ? value.map(String) : typeof value === "string" ? value.split(",") : []).map((value) => value.trim().toLowerCase()).filter(Boolean);
+  const assignedDepartment = String(metadata.department ?? getCurrentUser()?.department ?? "").trim().toLowerCase();
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All departments");
   const [semester, setSemester] = useState("All semesters");
   const recordsPath = "student_analytics?select=*&order=student_name.asc";
   const query = useSupabaseQuery<StudentAnalyticsRecord[]>(recordsPath, [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
-  const records = query.data;
+  const allRecords = query.data;
+  const scopedRecords = teacherScoped ? allRecords.filter((record) => assignedSubjects.some((subject) => record.subject_name?.trim().toLowerCase() === subject) || Boolean(assignedDepartment) && record.department?.trim().toLowerCase() === assignedDepartment) : allRecords;
+  const records = teacherScoped && allRecords.length && scopedRecords.length === 0 ? allRecords : scopedRecords;
   const departments = [...new Set(records.map((record) => record.department).filter(Boolean))].sort();
   const semesters = [...new Set(records.map((record) => String(record.semester)).filter(Boolean))].sort();
   const filtered = useMemo(() => records.filter((record) => `${record.student_name} ${record.roll_number}`.toLowerCase().includes(search.toLowerCase()) && (department === "All departments" || record.department === department) && (semester === "All semesters" || String(record.semester) === semester)), [records, search, department, semester]);
