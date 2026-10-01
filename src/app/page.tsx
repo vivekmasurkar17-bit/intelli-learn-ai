@@ -9,6 +9,7 @@ import { ProfileWorkspace as ControlledProfileWorkspace, type Certification, typ
 import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
+import { StudentAssignmentPortal } from "@/components/assignment-portal";
 import { ReadinessSuite } from "@/components/readiness-suite";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
@@ -53,7 +54,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 type Role = "Student" | "Teacher" | "Placement Officer" | "Recruiter" | "Admin";
-type View = "overview" | "profile" | "courses" | "attendance" | "readiness" | "applications" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | "admin-users" | "admin-roles" | "admin-reports" | "admin-settings" | TeacherView;
+type View = "overview" | "profile" | "courses" | "attendance" | "readiness" | "applications" | "student-assignments" | "placement-students" | "placement-drives" | "placement-readiness" | "placement-companies" | "admin-users" | "admin-roles" | "admin-reports" | "admin-settings" | TeacherView;
 
 type NavItem = {
   label: string;
@@ -69,6 +70,7 @@ const roleItems: Record<Role, NavItem[]> = {
     { label: "Attendance", icon: CalendarDays, view: "attendance" },
     { label: "Career readiness", icon: Target, view: "readiness" },
     { label: "Applications", icon: BriefcaseBusiness, view: "applications" },
+    { label: "Assignments", icon: ClipboardCheck, view: "student-assignments" },
   ],
   Teacher: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
