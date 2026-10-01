@@ -15,6 +15,7 @@ import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspa
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
+import { getSelectedLesson } from "@/lib/learning-paths";
 import { getCurrentUser, getInitials, resetClientSession } from "@/lib/current-user";
 import {
   Activity,
@@ -316,6 +317,12 @@ export default function Home() {
   const [session, setSession] = useState<SupabaseSession | null>(null);
   const [demoRole, setDemoRole] = useState<string | null>(null);
   const [clientReady, setClientReady] = useState(false);
+  useEffect(() => {
+    const syncSelectedLesson = () => setLearningLessonId(getSelectedLesson());
+    syncSelectedLesson();
+    window.addEventListener("learning-path-selected", syncSelectedLesson);
+    return () => window.removeEventListener("learning-path-selected", syncSelectedLesson);
+  }, []);
   useEffect(() => {
     const syncViewFromHash = () => {
       const hash = window.location.hash.slice(1) as View;
