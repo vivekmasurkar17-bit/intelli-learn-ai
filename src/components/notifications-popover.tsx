@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { Bell, Check, X } from "lucide-react";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { useSupabaseRealtime } from "@/hooks/use-supabase-realtime";
-import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { getStoredSession, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import type { AppNotification } from "@/lib/notifications";
 
@@ -22,17 +20,7 @@ export function NotificationsPopover() {
   const userId = session?.user.id ?? "";
   const path = userId ? `notifications?user_id=eq.${encodeURIComponent(userId)}&is_read=eq.false&select=*&order=created_at.desc&limit=20` : "";
   const query = useSupabaseQuery<AppNotification[]>(path, [], { enabled: Boolean(userId), intervalMs: 10000 });
-  const onRealtimeUpdate = () => { void query.refresh(); };
-  useSupabaseRealtime(userId ? [{ table: "notifications", event: "INSERT", filter: `user_id=eq.${userId}` }, { table: "notifications", event: "UPDATE", filter: `user_id=eq.${userId}` }] : [], onRealtimeUpdate);
   const notifications = query.data.filter((notification) => !readIds.includes(notification.id));
-  useEffect(() => {
-    const refreshOnRealtime = (event: Event) => {
-      const detail = (event as CustomEvent<{ table?: string }>).detail;
-      if (detail?.table === "notifications") void query.refresh();
-    };
-    window.addEventListener("supabase-realtime-update", refreshOnRealtime);
-    return () => window.removeEventListener("supabase-realtime-update", refreshOnRealtime);
-  }, [query.refresh]);
   const markAsRead = async (notification: AppNotification) => {
     setReadIds((current) => [...current, notification.id]);
     if (userId) await supabaseRequest(`notifications?id=eq.${encodeURIComponent(notification.id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ is_read: true }) }).catch(() => undefined);

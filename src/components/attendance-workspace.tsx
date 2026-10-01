@@ -6,11 +6,9 @@ import { BookOpen, Camera, CheckCircle2, Clock3, History, QrCode, RefreshCw, Sca
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
 import { getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
-import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import type { StudentAnalyticsRecord } from "@/components/student-analytics-workspace";
 
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
-type Subject = string;
+type Subject = "Data Structures" | "Machine Learning" | "Web Technology";
 type AttendanceSession = { id: string; session_code: string; subject: string; teacher_id?: string; expires_at: string; created_at?: string };
 type AttendanceLog = { id: string; student_name: string; student_email: string; subject: string; marked_at: string; session_date: string; status: "Present" };
 const subjects: Subject[] = ["Data Structures", "Machine Learning", "Web Technology"];
@@ -29,8 +27,7 @@ function TeacherAttendance() {
   const [date, setDate] = useState("Today");
   const teacher = getCurrentUser();
   const sessionKey = "intellilearn-attendance-session";
-  const rosterQuery = useSupabaseQuery<StudentAnalyticsRecord[]>(`student_analytics?subject_name=eq.${encodeURIComponent(subject)}&select=*&order=student_name.asc`, [], { enabled: Boolean(subject) && hasSupabaseConfig, intervalMs: 15000 });
-  useEffect(() => { const storedProfile = window.localStorage.getItem("intellilearn-profile"); const metadata = (getStoredSession()?.user.user_metadata ?? {}) as { subject_name?: string; subjectName?: string; subjectsTaught?: string; subjects_taught?: string }; let raw = metadata.subject_name || metadata.subjectName || metadata.subjectsTaught || metadata.subjects_taught || ""; if (storedProfile) { try { const profile = JSON.parse(storedProfile) as { subject_name?: string; subjectName?: string; subjectsTaught?: string }; raw = profile.subject_name || profile.subjectName || profile.subjectsTaught || raw; } catch { } } if (raw) { const assigned = raw.split(",").map((item) => item.trim()).filter(Boolean); setAvailableSubjects(assigned); setSubject(assigned[0] ?? ""); } else { setAvailableSubjects([]); setSubject(""); } }, []);
+  useEffect(() => { const storedProfile = window.localStorage.getItem("intellilearn-profile"); const metadata = (getStoredSession()?.user.user_metadata ?? {}) as { subjectsTaught?: string; subjects_taught?: string }; let raw = metadata.subjectsTaught || metadata.subjects_taught || ""; if (storedProfile) { try { raw = (JSON.parse(storedProfile) as { subjectsTaught?: string }).subjectsTaught || raw; } catch { raw = raw; } } const assigned = raw.split(",").map((item) => item.trim()).filter((item): item is Subject => subjects.includes(item as Subject)); if (assigned.length) { setAvailableSubjects(assigned); setSubject(assigned[0]); } }, []);
   useEffect(() => { const stored = window.localStorage.getItem(sessionKey); if (stored) { try { const current = JSON.parse(stored) as AttendanceSession; if (new Date(current.expires_at).getTime() > Date.now()) { setSession(current); setRemaining(Math.max(0, new Date(current.expires_at).getTime() - Date.now())); } } catch { window.localStorage.removeItem(sessionKey); } } }, []);
   useEffect(() => { if (!session) return undefined; const tick = () => setRemaining(Math.max(0, new Date(session.expires_at).getTime() - Date.now())); tick(); const timer = window.setInterval(tick, 1000); return () => window.clearInterval(timer); }, [session]);
   useEffect(() => { if (!session) return undefined; const load = async () => { if (!hasSupabaseConfig) return; const remote = await supabaseRequest<AttendanceLog[]>(`attendance_logs?session_id=eq.${encodeURIComponent(session.id)}&select=*&order=marked_at.desc`, {}).catch(() => []); if (remote.length) setLogs(remote); }; void load(); const timer = window.setInterval(() => void load(), 5000); return () => window.clearInterval(timer); }, [session]);
