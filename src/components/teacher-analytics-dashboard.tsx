@@ -56,5 +56,3 @@ function StudentTable({ records }: { records: StudentAnalyticsRecord[] }) {
 function AttendanceAnalytics({ records }: { records: StudentAnalyticsRecord[] }) {
   return <section className={card}><h2 className="text-base font-bold text-slate-900">Attendance records</h2><p className="mt-2 text-sm text-slate-500">Student attendance percentages for the assigned subject.</p><StudentTable records={records} /></section>;
 }
-
-export { getAssignedTeacherSubject };
