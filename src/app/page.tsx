@@ -316,6 +316,15 @@ export default function Home() {
   const [session, setSession] = useState<SupabaseSession | null>(null);
   const [demoRole, setDemoRole] = useState<string | null>(null);
   const [clientReady, setClientReady] = useState(false);
+  useEffect(() => {
+    const syncViewFromHash = () => {
+      const hash = window.location.hash.slice(1) as View;
+      if (hash && roleItems[role]?.some((item) => item.view === hash)) setActiveView(hash);
+    };
+    syncViewFromHash();
+    window.addEventListener("workspace-view-changed", syncViewFromHash);
+    return () => window.removeEventListener("workspace-view-changed", syncViewFromHash);
+  }, [role]);
   const profilePath = session ? `profiles?id=eq.${encodeURIComponent(session.user.id)}&select=*` : "";
   const profileQuery = useSupabaseQuery<DbProfile[]>(profilePath, [], { enabled: Boolean(session), intervalMs: 12000 });
   const isDemoMode = !clientReady || Boolean(demoRole) || !session;
@@ -387,14 +396,12 @@ export default function Home() {
   useEffect(() => {
     if (demoRole) {
       setRole(roleFromValue(demoRole));
-      setActiveView("overview");
     }
   }, [demoRole]);
 
   useEffect(() => {
     if (clientReady && !isDemoMode) {
       setRole(assignedRole);
-      setActiveView("overview");
     }
   }, [assignedRole, clientReady, isDemoMode]);
 
