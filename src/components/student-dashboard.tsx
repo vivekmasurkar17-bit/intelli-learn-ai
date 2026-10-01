@@ -49,7 +49,7 @@ function ActivityHistory({ onClose, onOpenActivity }: { onClose: () => void; onO
 }
 
 export function PerformanceAndMentorship() {
-  const analyticsQuery = useSupabaseQuery<StudentAnalyticsRecord[]>("student_analytics?select=roll_number,student_name,subject_name,teacher_name,marks,attendance,status", [], { intervalMs: 15000 });
+  const analyticsQuery = useSupabaseQuery<StudentAnalyticsRecord[]>("student_analytics?select=id,roll_number,student_name,subject_name,teacher_name,marks,attendance,status", [], { intervalMs: 15000 });
   const activeStudent = getCurrentUser();
   const studentRecords = analyticsQuery.data.filter((record) => record.student_name === activeStudent?.name || record.roll_number === activeStudent?.email);
   const subjectMarks = studentRecords.map((record) => ({ subject: record.subject_name, teacher: record.teacher_name, mark: Number(record.marks), classAverage: Math.round(analyticsQuery.data.filter((item) => item.subject_name === record.subject_name).reduce((sum, item) => sum + Number(item.marks || 0), 0) / Math.max(1, analyticsQuery.data.filter((item) => item.subject_name === record.subject_name).length)) }));

@@ -37,7 +37,7 @@ export function TeacherPerformanceHub() {
   const [description, setDescription] = useState("");
   const [resource, setResource] = useState("");
   useEffect(() => { const subjects = getAssignedSubjects(); setAssignedSubjects(subjects); setActiveSubject(subjects[0] ?? ""); }, []);
-  const query = useSupabaseQuery<StudentAnalyticsRecord[]>("student_analytics?select=roll_number,student_name,subject_name,teacher_name,marks,attendance,status", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
+  const query = useSupabaseQuery<StudentAnalyticsRecord[]>("student_analytics?select=id,roll_number,student_name,subject_name,teacher_name,marks,attendance,status", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
   const rows: Row[] = query.data.filter((record) => assignedSubjects.includes(record.subject_name) && record.subject_name === activeSubject).map((record) => ({ id: record.roll_number, name: record.student_name, email: record.roll_number, subject: record.subject_name, mark: Number(record.marks), attendance: Number(record.attendance) }));
   const visibleRows = rows.filter((row) => filter === "All Students" || (filter === "Needs Focus (<50%)" && row.mark < 50) || (filter === "Average (50-75%)" && row.mark >= 50 && row.mark <= 75) || (filter === "Top Scorers (>75%)" && row.mark > 75));
   const belowAverageIds = rows.filter((row) => row.mark < 75).map((row) => row.id);

@@ -16,5 +16,5 @@ export type StudentAnalyticsRecord = {
 
 export async function fetchStudentAnalytics() {
   if (!hasSupabaseConfig) return [] as StudentAnalyticsRecord[];
-  return supabaseRequest<StudentAnalyticsRecord[]>("student_analytics?select=roll_number,student_name,subject_name,teacher_name,marks,attendance,status");
+  return supabaseRequest<StudentAnalyticsRecord[]>("student_analytics?select=id,roll_number,student_name,subject_name,teacher_name,marks,attendance,status");
 }

@@ -19,7 +19,7 @@ export function StudentAnalyticsWorkspace() {
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All departments");
   const [semester, setSemester] = useState("All semesters");
-  const recordsPath = "student_analytics?select=roll_number,student_name,subject_name,teacher_name,marks,attendance,status";
+  const recordsPath = "student_analytics?select=id,roll_number,student_name,subject_name,teacher_name,marks,attendance,status";
   const query = useSupabaseQuery<StudentAnalyticsRecord[]>(recordsPath, [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
   const records = query.data;
   const departments: string[] = [];
