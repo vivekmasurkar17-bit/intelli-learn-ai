@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { getStoredSession, hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { getJoinedLearningPaths, getLearningPath, joinLearningPath, learningPathDefinitions, saveSelectedLesson } from "@/lib/learning-paths";
-import { ArrowRight, BookOpen, Check, CheckCircle2, ChevronDown, Clock3, Lightbulb, Mic, PlayCircle, Send, Sparkles, Target, Trophy, UsersRound, Volume2 } from "lucide-react";
+import { ArrowRight, BookOpen, Check, CheckCircle2, ChevronDown, Clock3, Lightbulb, Mic, PlayCircle, Send, Sparkles, Target, Trophy, UsersRound, Volume2, Zap } from "lucide-react";
 
 type TargetRole = "Full Stack Developer" | "Data Scientist";
 type Skill = { name: string; current: number; target: number };
