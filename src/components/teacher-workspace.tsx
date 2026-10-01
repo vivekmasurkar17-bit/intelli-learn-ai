@@ -8,8 +8,10 @@ import { PlacementOfficerDashboard } from "@/components/operations-dashboards";
 import { AdminConsoleInteractive } from "@/components/admin-console";
 import { TeacherPerformanceHub } from "@/components/teacher-performance-hub";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
+import { TeacherLiveAttendance } from "@/components/teacher-live-attendance";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
 import { TeacherAnalyticsDashboard } from "@/components/teacher-analytics-dashboard";
+import { TeacherResourcesWorkspace } from "@/components/teacher-resources-workspace";
 import { StudentAssignmentPortal, TeacherAssignmentPortal } from "@/components/assignment-portal";
 import { BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3, FileText, Link2, MessageCircle, Plus, Send, TrendingUp, Upload, UserCheck, UsersRound, X } from "lucide-react";
 import { fulfillRequest, getRequests, saveMaterial, type MaterialRequest, type MentorshipMaterial, subjectMarks } from "@/lib/mentorship-store";
@@ -113,10 +115,11 @@ export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "placement-students" || view === "placement-drives" || view === "placement-readiness" || view === "placement-companies") return <PlacementOfficerDashboard />;
   if (view === "admin-users" || view === "admin-roles" || view === "admin-reports" || view === "admin-settings") return <AdminConsoleInteractive />;
   if (view === "recruiter-search" || view === "recruiter-open-roles" || view === "recruiter-shortlisted" || view === "recruiter-campus-visits") return <RecruiterDashboard view={view} />;
-  if (view === "teacher-classes" || view === "teacher-assignments" || view === "teacher-progress" || view === "teacher-attendance") return <TeacherAnalyticsDashboard view={view} />;
+  if (view === "teacher-attendance") return <TeacherLiveAttendance />;
+  if (view === "teacher-classes" || view === "teacher-assignments" || view === "teacher-progress") return <TeacherAnalyticsDashboard view={view} />;
 
   if (view === "attendance") return <AttendanceWorkspace role="Student" />;
   if (view === "student-analytics") return <StudentAnalyticsWorkspace />;
   if (view === "teacher-performance") return <TeacherAnalyticsDashboard view={view} />;
-  return <ResourcesView />;
+  return <TeacherResourcesWorkspace />;
 }
