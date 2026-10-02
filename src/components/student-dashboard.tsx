@@ -50,7 +50,7 @@ export function PerformanceAndMentorship() {
   const [requestSubject, setRequestSubject] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
   const session = getStoredSession();
-  const materialPath = session ? `targeted_materials?or=(student_id.eq.${encodeURIComponent(session.user.id)},student_id.is.null)&select=*&order=created_at.desc` : "";
+  const materialPath = session ? `targeted_materials?student_id=eq.${encodeURIComponent(session.user.id)}&select=*&order=created_at.desc` : "";
   const materialQuery = useSupabaseQuery<TargetedMaterialRecord[]>(materialPath, [], { enabled: Boolean(session && hasSupabaseConfig), intervalMs: 8000 });
   const [materialSubject, setMaterialSubject] = useState("All subjects");
   const [materialType, setMaterialType] = useState("All types");

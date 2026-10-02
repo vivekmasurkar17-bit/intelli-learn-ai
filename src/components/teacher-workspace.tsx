@@ -112,6 +112,7 @@ function ArrowUpRightIcon() {
 }
 
 export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
+  const teacherScoped = typeof window !== "undefined" && window.location.pathname === "/teacher";
   if (view === "student-assignments") return <StudentAssignmentPortal />;
   if (view === "placement-students" || view === "placement-drives" || view === "placement-readiness" || view === "placement-companies") return <PlacementOfficerDashboard />;
   if (view === "admin-users" || view === "admin-roles" || view === "admin-reports" || view === "admin-settings") return <AdminConsoleInteractive />;
@@ -120,7 +121,7 @@ export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "teacher-classes" || view === "teacher-assignments" || view === "teacher-progress") return <TeacherAnalyticsDashboard view={view} />;
 
   if (view === "attendance") return <AttendanceWorkspace role="Student" />;
-  if (view === "student-analytics") return <div className="space-y-6"><StudentAnalyticsWorkspace teacherScoped /><PerformanceAndMentorship /></div>;
+  if (view === "student-analytics") return <div className="space-y-6"><StudentAnalyticsWorkspace teacherScoped={teacherScoped} />{!teacherScoped && <PerformanceAndMentorship />}</div>;
   if (view === "teacher-performance") return <TeacherAnalyticsDashboard view={view} />;
   return <TeacherResourcesWorkspace />;
 }
