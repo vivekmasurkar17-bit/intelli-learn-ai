@@ -6,11 +6,9 @@ import { Button } from "@/components/ui/button";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
 import { createNotification } from "@/lib/notifications";
-import { getCurrentUser } from "@/lib/current-user";
 import { ImprovementPlanModal } from "@/components/improvement-plan-modal";
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, GraduationCap, Link2, MessageSquareText, PlayCircle, Sparkles, Target, UserRound, X } from "lucide-react";
-import { getMaterials, saveRequest, type MentorshipMaterial } from "@/lib/mentorship-store";
-import type { StudentAnalyticsRecord } from "@/lib/student-analytics";
+import { getMaterials, saveRequest, subjectMarks, type MentorshipMaterial } from "@/lib/mentorship-store";
 
 type SemesterRecord = { sgpa: number | null; attendance_percentage: number | null };
 type TargetedMaterialRecord = { id: string; student_id: string | null; subject: string; title: string; material_type?: string | null; type?: string | null; resource_url?: string | null; url?: string | null; teacher_name?: string | null; sender?: string | null; description?: string | null; created_at?: string | null };
@@ -49,10 +47,6 @@ function ActivityHistory({ onClose, onOpenActivity }: { onClose: () => void; onO
 }
 
 export function PerformanceAndMentorship() {
-  const analyticsQuery = useSupabaseQuery<StudentAnalyticsRecord[]>("student_analytics?select=id,roll_number,student_name,subject_name,teacher_name,marks,attendance,status", [], { intervalMs: 15000 });
-  const activeStudent = getCurrentUser();
-  const studentRecords = analyticsQuery.data.filter((record) => record.student_name === activeStudent?.name || record.roll_number === activeStudent?.email);
-  const subjectMarks = studentRecords.map((record) => ({ subject: record.subject_name, teacher: record.teacher_name, mark: Number(record.marks), classAverage: Math.round(analyticsQuery.data.filter((item) => item.subject_name === record.subject_name).reduce((sum, item) => sum + Number(item.marks || 0), 0) / Math.max(1, analyticsQuery.data.filter((item) => item.subject_name === record.subject_name).length)) }));
   const [requestSubject, setRequestSubject] = useState<string | null>(null);
   const [topic, setTopic] = useState("");
   const session = getStoredSession();
@@ -76,7 +70,7 @@ export function PerformanceAndMentorship() {
     event.preventDefault();
     if (!requestSubject || !topic.trim()) return;
     const requestTopic = topic.trim();
-    saveRequest({ id: `request-${Date.now()}`, student: activeStudent?.name ?? "", subject: requestSubject, topic: requestTopic, status: "Open", createdAt: "Just now" });
+    saveRequest({ id: `request-${Date.now()}`, student: "Aarav Sharma", subject: requestSubject, topic: requestTopic, status: "Open", createdAt: "Just now" });
     if (hasSupabaseConfig) {
       const teacherName = subjectMarks.find((mark) => mark.subject.toLowerCase() === requestSubject.toLowerCase())?.teacher;
       const teacherRows = teacherName ? await supabaseRequest<Array<{ id: string }>>(`users?full_name=eq.${encodeURIComponent(teacherName)}&select=id&limit=1`).catch(() => []) : [];

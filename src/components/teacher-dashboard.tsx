@@ -4,9 +4,6 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ArrowUpRight, BookOpen, ClipboardCheck, GraduationCap, UserCheck, UsersRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { hasSupabaseConfig } from "@/lib/supabase";
-import type { StudentAnalyticsRecord } from "@/lib/student-analytics";
 
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
 
@@ -16,6 +13,12 @@ type AttendanceStudent = {
   attendance: string;
   status: "On track" | "Needs attention";
 };
+
+const attendanceStudents: AttendanceStudent[] = [
+  { name: "Meera Joshi", className: "Data Structures", attendance: "96%", status: "On track" },
+  { name: "Rohan Verma", className: "Database Systems", attendance: "74%", status: "Needs attention" },
+  { name: "Ishita Rao", className: "Machine Learning", attendance: "88%", status: "On track" },
+];
 
 const gradingItems = ["SQL joins and normalization", "React state patterns", "ML model evaluation"];
 const subjects = [
@@ -50,8 +53,6 @@ export function TeacherDashboard() {
   const [graded, setGraded] = useState<Record<string, string>>({});
   const [messageStudent, setMessageStudent] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  const analytics = useSupabaseQuery<StudentAnalyticsRecord[]>("student_analytics?select=id,roll_number,student_name,subject_name,teacher_name,marks,attendance,status", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
-  const attendanceStudents: AttendanceStudent[] = analytics.data.map((record) => ({ name: record.student_name, className: record.subject_name, attendance: `${Number(record.attendance)}%`, status: Number(record.attendance) < 75 ? "Needs attention" : "On track" }));
 
   const saveGrade = (grade: string) => {
     if (!reviewing) return;

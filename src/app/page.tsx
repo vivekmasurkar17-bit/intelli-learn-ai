@@ -12,10 +12,12 @@ import { ApplicationsView } from "@/components/applications-view";
 import { StudentAssignmentPortal } from "@/components/assignment-portal";
 import { ReadinessSuite } from "@/components/readiness-suite";
 import { NotificationsPopover } from "@/components/notifications-popover";
+import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
+import { useSupabaseRealtime, type RealtimeTable } from "@/hooks/use-supabase-realtime";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import { getSelectedLesson } from "@/lib/learning-paths";
 import { getCurrentUser, getInitials, resetClientSession } from "@/lib/current-user";
@@ -309,6 +311,9 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
+  useSupabaseRealtime(["assignments", "assignment_submissions", "targeted_materials", "note_requests", "notifications"].map((table) => ({ table: table as RealtimeTable })), (table, payload) => {
+    window.dispatchEvent(new CustomEvent("supabase-realtime-update", { detail: { table, payload } }));
+  });
   const [role, setRole] = useState<Role>("Student");
   const [activeView, setActiveView] = useState<View>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
