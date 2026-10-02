@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ReadinessScoreCard } from "@/components/student-overview";
 import { getStoredSession, hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { getJoinedLearningPaths, getLearningPath, joinLearningPath, learningPathDefinitions, saveSelectedLesson } from "@/lib/learning-paths";
@@ -29,7 +28,7 @@ export function ScorecardSnapshot({ audience }: { audience: "Placement Officers"
 
 export function ReadinessSuite() {
   const [targetRole, setTargetRole] = useState<TargetRole>("Full Stack Developer"); const [startedPath, setStartedPath] = useState(""); const [joinedPathIds, setJoinedPathIds] = useState<string[]>([]); const [interviewStarted, setInterviewStarted] = useState(false); const [questionIndex, setQuestionIndex] = useState(0); const [response, setResponse] = useState(""); const [feedback, setFeedback] = useState<Feedback | null>(null); const [scorecard, setScorecard] = useState<InterviewScorecard | null>(null);
-  const skills = roleSkills[targetRole] ?? []; const gaps = useMemo(() => [...skills].sort((a, b) => (b.target - b.current) - (a.target - a.current)), [skills]); const paths = targetRole === "Full Stack Developer" ? learningPathDefinitions.slice(0, 2) : learningPathDefinitions.slice(2);
+  const skills = roleSkills[targetRole]; const gaps = useMemo(() => [...skills].sort((a, b) => (b.target - b.current) - (a.target - a.current)), [skills]); const paths = targetRole === "Full Stack Developer" ? learningPathDefinitions.slice(0, 2) : learningPathDefinitions.slice(2);
   useEffect(() => { setJoinedPathIds(getJoinedLearningPaths()); }, []);
   const startPath = (pathId: string) => { const path = getLearningPath(pathId); if (!path) return; const next = joinLearningPath(path.id); setJoinedPathIds(next); setStartedPath(path.id); saveSelectedLesson(path.lessonId); window.dispatchEvent(new Event("learning-path-selected")); window.history.replaceState({}, "", "#courses"); window.dispatchEvent(new Event("workspace-view-changed")); };
   const continuePath = (pathId: string) => { const path = getLearningPath(pathId); if (!path) return; saveSelectedLesson(path.lessonId); window.dispatchEvent(new Event("learning-path-selected")); window.history.replaceState({}, "", "#courses"); window.dispatchEvent(new Event("workspace-view-changed")); };

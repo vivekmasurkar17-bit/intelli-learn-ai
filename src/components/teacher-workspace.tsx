@@ -10,7 +10,6 @@ import { TeacherPerformanceHub } from "@/components/teacher-performance-hub";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { TeacherLiveAttendance } from "@/components/teacher-live-attendance";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
-import { StudentDashboardErrorBoundary } from "@/components/student-dashboard-error-boundary";
 import { TeacherAnalyticsDashboard } from "@/components/teacher-analytics-dashboard";
 import { TeacherResourcesWorkspace } from "@/components/teacher-resources-workspace";
 import { StudentAssignmentPortal, TeacherAssignmentPortal } from "@/components/assignment-portal";
@@ -112,16 +111,15 @@ function ArrowUpRightIcon() {
 }
 
 export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
-  const teacherScoped = typeof window !== "undefined" && window.location.pathname === "/teacher";
-  if (view === "student-assignments") return <StudentDashboardErrorBoundary><StudentAssignmentPortal /></StudentDashboardErrorBoundary>;
+  if (view === "student-assignments") return <StudentAssignmentPortal />;
   if (view === "placement-students" || view === "placement-drives" || view === "placement-readiness" || view === "placement-companies") return <PlacementOfficerDashboard />;
   if (view === "admin-users" || view === "admin-roles" || view === "admin-reports" || view === "admin-settings") return <AdminConsoleInteractive />;
   if (view === "recruiter-search" || view === "recruiter-open-roles" || view === "recruiter-shortlisted" || view === "recruiter-campus-visits") return <RecruiterDashboard view={view} />;
   if (view === "teacher-attendance") return <TeacherLiveAttendance />;
   if (view === "teacher-classes" || view === "teacher-assignments" || view === "teacher-progress") return <TeacherAnalyticsDashboard view={view} />;
 
-  if (view === "attendance") return <StudentDashboardErrorBoundary><AttendanceWorkspace role="Student" /></StudentDashboardErrorBoundary>;
-  if (view === "student-analytics") return <StudentDashboardErrorBoundary><StudentAnalyticsWorkspace teacherScoped={teacherScoped} /></StudentDashboardErrorBoundary>;
+  if (view === "attendance") return <AttendanceWorkspace role="Student" />;
+  if (view === "student-analytics") return <StudentAnalyticsWorkspace teacherScoped />;
   if (view === "teacher-performance") return <TeacherAnalyticsDashboard view={view} />;
   return <TeacherResourcesWorkspace />;
 }

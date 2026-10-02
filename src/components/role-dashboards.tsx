@@ -7,8 +7,7 @@ import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { getStoredSession } from "@/lib/supabase";
 import { ScorecardSnapshot } from "@/components/readiness-suite";
 import { ImprovementPlanModal } from "@/components/improvement-plan-modal";
-import { StudentOverview as InteractiveStudentDashboard } from "@/components/student-overview";
-import { StudentDashboardErrorBoundary } from "@/components/student-dashboard-error-boundary";
+import { PerformanceAndMentorship, StudentDashboard as InteractiveStudentDashboard } from "@/components/student-dashboard";
 import { TeacherDashboard as InteractiveTeacherDashboard } from "@/components/teacher-dashboard";
 import { TeacherAnalyticsDashboard } from "@/components/teacher-analytics-dashboard";
 import { RecruiterDashboard as InteractiveRecruiterDashboard } from "@/components/recruiter-dashboard";
@@ -122,7 +121,7 @@ function AdminDashboard() {
 }
 
 export function RoleDashboard({ role, onProfile, onLearning, displayName }: { role: Role; onProfile: () => void; onLearning: (lessonId?: string) => void; displayName: string }) {
-  if (role === "Student") return <StudentDashboardErrorBoundary><InteractiveStudentDashboard onProfile={onProfile} onLearning={() => onLearning()} displayName={displayName} /></StudentDashboardErrorBoundary>;
+  if (role === "Student") return <div className="space-y-6"><InteractiveStudentDashboard onProfile={onProfile} onLearning={onLearning} displayName={displayName} /><PerformanceAndMentorship /></div>;
   if (role === "Teacher") return <TeacherAnalyticsDashboard view="overview" />;
   if (role === "Placement Officer") return <PlacementOfficerDashboard />;
   if (role === "Recruiter") return <div className="space-y-6"><InteractiveRecruiterDashboard view="recruiter-overview" /><ScorecardSnapshot audience="Recruiters" /></div>;

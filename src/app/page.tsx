@@ -10,8 +10,9 @@ import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
 import { StudentAssignmentPortal } from "@/components/assignment-portal";
-import { ReadinessSuite } from "@/components/student-career-readiness";
+import { ReadinessSuite } from "@/components/readiness-suite";
 import { NotificationsPopover } from "@/components/notifications-popover";
+import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
@@ -67,6 +68,7 @@ type NavItem = {
 const roleItems: Record<Role, NavItem[]> = {
   Student: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
+    { label: "My profile", icon: UserRound, view: "profile" },
     { label: "Learning plan", icon: BookOpen, view: "courses" },
     { label: "Attendance", icon: CalendarDays, view: "attendance" },
     { label: "Student Analytics", icon: BarChart3, view: "student-analytics" },
@@ -309,7 +311,7 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
-  useSupabaseRealtime(["assignments", "assignment_submissions", "targeted_materials", "note_requests", "notifications", "profiles", "student_analytics", "student_subject_marks", "attendance_assignments", "test_marks", "semesters"].map((table) => ({ table: table as RealtimeTable })), (table, payload) => {
+  useSupabaseRealtime(["assignments", "assignment_submissions", "targeted_materials", "note_requests", "notifications"].map((table) => ({ table: table as RealtimeTable })), (table, payload) => {
     window.dispatchEvent(new CustomEvent("supabase-realtime-update", { detail: { table, payload } }));
   });
   const [role, setRole] = useState<Role>("Student");
