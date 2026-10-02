@@ -12,7 +12,6 @@ import { ApplicationsView } from "@/components/applications-view";
 import { StudentAssignmentPortal } from "@/components/assignment-portal";
 import { ReadinessSuite } from "@/components/student-career-readiness";
 import { NotificationsPopover } from "@/components/notifications-popover";
-import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
