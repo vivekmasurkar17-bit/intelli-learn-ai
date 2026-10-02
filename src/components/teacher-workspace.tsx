@@ -10,7 +10,6 @@ import { TeacherPerformanceHub } from "@/components/teacher-performance-hub";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { TeacherLiveAttendance } from "@/components/teacher-live-attendance";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
-import { PerformanceAndMentorship } from "@/components/student-dashboard";
 import { TeacherAnalyticsDashboard } from "@/components/teacher-analytics-dashboard";
 import { TeacherResourcesWorkspace } from "@/components/teacher-resources-workspace";
 import { StudentAssignmentPortal, TeacherAssignmentPortal } from "@/components/assignment-portal";
@@ -121,7 +120,7 @@ export function TeacherWorkspace({ view }: { view: TeacherView | string }) {
   if (view === "teacher-classes" || view === "teacher-assignments" || view === "teacher-progress") return <TeacherAnalyticsDashboard view={view} />;
 
   if (view === "attendance") return <AttendanceWorkspace role="Student" />;
-  if (view === "student-analytics") return <div className="space-y-6"><StudentAnalyticsWorkspace teacherScoped={teacherScoped} />{!teacherScoped && <PerformanceAndMentorship />}</div>;
+  if (view === "student-analytics") return <StudentAnalyticsWorkspace teacherScoped={teacherScoped} />;
   if (view === "teacher-performance") return <TeacherAnalyticsDashboard view={view} />;
   return <TeacherResourcesWorkspace />;
 }

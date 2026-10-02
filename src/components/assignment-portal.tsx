@@ -7,12 +7,13 @@ import { createNotification } from "@/lib/notifications";
 import { getCurrentUser } from "@/lib/current-user";
 import { getStoredSession } from "@/lib/supabase";
 import { CalendarDays, Download, FileText, Plus, Upload, X } from "lucide-react";
+import { StudentAssignmentsLive } from "@/components/student-assignments-live";
 
 type Attachment = { name: string; url: string };
 type Assignment = { id: string; teacherId: string; teacherName: string; subject: string; title: string; instructions: string; dueDate: string; totalMarks: number; problemFile?: Attachment; submissions: Submission[] };
 type Submission = { id: string; studentId: string; studentName: string; rollNo: string; file: Attachment; projectLink: string; submittedAt: string; marks?: number; feedback?: string };
 const key = "intellilearn-engineering-assignments";
-const starter: Assignment[] = [{ id: "web-1", teacherId: "demo-teacher", teacherName: "Dr. Meena", subject: "Web Technology", title: "Responsive Portfolio Project", instructions: "Build and submit a responsive portfolio website.", dueDate: "2026-06-30", totalMarks: 20, submissions: [] }, { id: "db-1", teacherId: "demo-db", teacherName: "Prof. Arjun Rao", subject: "Database Systems", title: "Database Normalization", instructions: "Normalize the supplied schema through 3NF.", dueDate: "2026-07-05", totalMarks: 20, submissions: [] }, { id: "os-1", teacherId: "demo-os", teacherName: "Dr. Kavya", subject: "Operating Systems", title: "Process Scheduling", instructions: "Compare scheduling algorithms with worked examples.", dueDate: "2026-07-10", totalMarks: 25, submissions: [] }];
+const starter: Assignment[] = [];
 function readAssignments() { try { const stored = JSON.parse(window.localStorage.getItem(key) ?? "null") as Assignment[] | null; return stored ?? starter; } catch { return starter; } }
 function readFile(file?: File): Promise<Attachment | undefined> { return new Promise((resolve) => { if (!file) return resolve(undefined); const reader = new FileReader(); reader.onload = () => resolve({ name: file.name, url: String(reader.result) }); reader.readAsDataURL(file); }); }
 function saveAssignments(items: Assignment[]) { window.localStorage.setItem(key, JSON.stringify(items)); window.dispatchEvent(new Event("assignments-updated")); }
@@ -37,5 +38,5 @@ export function AssignmentPortal({ role }: { role: "Teacher" | "Student" }) {
   {grading && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"><form onSubmit={saveGrade} className="w-full max-w-md space-y-4 rounded-3xl bg-white p-6"><div className="flex justify-between"><h2 className="text-xl font-bold">Grade {grading.submission.studentName}</h2><button type="button" onClick={() => setGrading(null)}><X /></button></div><FileLink file={grading.submission.file} /><label className="block text-sm font-bold">Marks awarded<input name="marks" type="number" min="0" max={grading.assignment.totalMarks} required className="mt-2 h-11 w-full rounded-xl border px-3" /></label><label className="block text-sm font-bold">Written feedback<textarea name="feedback" required className="mt-2 w-full rounded-xl border p-3" rows={4} /></label><Button type="submit" className="w-full">Save grade & notify student</Button></form></div>}</div>;
 }
 
-export function StudentAssignmentPortal() { return <AssignmentPortal role="Student" />; }
+export function StudentAssignmentPortal() { return <StudentAssignmentsLive />; }
 export function TeacherAssignmentPortal() { return <AssignmentPortal role="Teacher" />; }

@@ -310,7 +310,7 @@ function ProfileWorkspace() {
 }
 
 export default function Home() {
-  useSupabaseRealtime(["assignments", "assignment_submissions", "targeted_materials", "note_requests", "notifications"].map((table) => ({ table: table as RealtimeTable })), (table, payload) => {
+  useSupabaseRealtime(["assignments", "assignment_submissions", "targeted_materials", "note_requests", "notifications", "profiles", "student_analytics", "student_subject_marks", "attendance_assignments", "test_marks", "semesters"].map((table) => ({ table: table as RealtimeTable })), (table, payload) => {
     window.dispatchEvent(new CustomEvent("supabase-realtime-update", { detail: { table, payload } }));
   });
   const [role, setRole] = useState<Role>("Student");

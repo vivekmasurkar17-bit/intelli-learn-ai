@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { getStoredSession, hasSupabaseConfig, supabaseConfig } from "@/lib/supabase";
 
-type RealtimeTable = "assignments" | "assignment_submissions" | "targeted_materials" | "note_requests" | "notifications";
+type RealtimeTable = "assignments" | "assignment_submissions" | "targeted_materials" | "note_requests" | "notifications" | "profiles" | "student_analytics" | "student_subject_marks" | "attendance_assignments" | "test_marks" | "semesters";
 type RealtimeEvent = "INSERT" | "UPDATE" | "DELETE" | "*";
 type Listener = { table: RealtimeTable; event?: RealtimeEvent; filter?: string };
 
