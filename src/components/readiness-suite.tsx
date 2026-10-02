@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ReadinessScoreCard } from "@/components/student-overview";
 import { getStoredSession, hasSupabaseConfig, supabaseConfig, supabaseRequest } from "@/lib/supabase";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { getJoinedLearningPaths, getLearningPath, joinLearningPath, learningPathDefinitions, saveSelectedLesson } from "@/lib/learning-paths";

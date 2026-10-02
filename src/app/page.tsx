@@ -10,7 +10,7 @@ import { RoleDashboard } from "@/components/role-dashboards";
 import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
 import { StudentAssignmentPortal } from "@/components/assignment-portal";
-import { ReadinessSuite } from "@/components/readiness-suite";
+import { ReadinessSuite } from "@/components/student-career-readiness";
 import { NotificationsPopover } from "@/components/notifications-popover";
 import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
@@ -68,7 +68,6 @@ type NavItem = {
 const roleItems: Record<Role, NavItem[]> = {
   Student: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
-    { label: "My profile", icon: UserRound, view: "profile" },
     { label: "Learning plan", icon: BookOpen, view: "courses" },
     { label: "Attendance", icon: CalendarDays, view: "attendance" },
     { label: "Student Analytics", icon: BarChart3, view: "student-analytics" },
