@@ -1,13 +1,19 @@
-import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock3, Target } from "lucide-react";
-
-const modules = [
-  { title: "Core data structures", detail: "3 lessons · 50 min", progress: "1 of 3 complete", icon: CheckCircle2, tone: "bg-blue-50 text-blue-600" },
-  { title: "Algorithms in practice", detail: "3 lessons · 1h 05m", progress: "Continue next", icon: BookOpen, tone: "bg-violet-50 text-violet-600" },
-  { title: "Working with models", detail: "3 lessons · 45 min", progress: "Locked until next", icon: Clock3, tone: "bg-amber-50 text-amber-600" },
-  { title: "Capstone project", detail: "3 lessons · 1h 40m", progress: "Build your project", icon: Target, tone: "bg-emerald-50 text-emerald-600" },
-];
+import { PhaseTwoGate } from "@/components/phase-two-gate";
 
 export default function LearningPlanPage() {
-  return <main className="min-h-screen bg-slate-50 px-5 py-7 md:px-10 md:py-10"><div className="mx-auto max-w-5xl"><Link href="/" className="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900 hover:underline"><ArrowLeft className="size-4" /> Back to workspace</Link><div className="mt-8"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600"><BookOpen className="size-4" /> Student learning plan</p><h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">Keep building your momentum.</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Follow your AI Foundations path one practical module at a time. Your progress and checkpoints stay saved as you learn.</p></div><section className="mt-8 rounded-3xl bg-slate-950 p-6 text-white shadow-xl shadow-slate-200/60 md:p-8"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-center"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-300">Active course</p><h2 className="mt-3 text-2xl font-bold tracking-tight">AI Foundations: From Python to Models</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">Learn algorithms, data structures, and reasoning patterns that make AI systems reliable.</p><div className="mt-5 flex items-center gap-4 text-xs font-semibold text-slate-400"><span className="flex items-center gap-1.5"><Clock3 className="size-3.5" /> 4 modules · 3h 20m</span><span>25% complete</span></div></div><Link href="/" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-500 px-4 text-sm font-bold text-white hover:bg-blue-400">Open course <ArrowRight className="size-4" /></Link></div></section><section className="mt-6 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div><h2 className="text-base font-bold text-slate-900">Course modules</h2><p className="mt-1 text-sm text-slate-500">Choose what to focus on next.</p></div><div className="mt-5 grid gap-3 md:grid-cols-2">{modules.map(({ title, detail, progress, icon: Icon, tone }, index) => <article key={title} className="rounded-2xl border border-slate-200 p-4 transition hover:border-blue-200 hover:shadow-sm"><div className="flex items-start gap-3"><span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon className="size-5" /></span><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><h3 className="text-sm font-bold text-slate-900">{String(index + 1).padStart(2, "0")} · {title}</h3><span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{progress}</span></div><p className="mt-2 text-xs text-slate-500">{detail}</p></div></div></article>)}</div></section></div></main>;
+  return (
+    <main className="min-h-screen bg-slate-50 px-5 py-7 md:px-10 md:py-10">
+      <PhaseTwoGate
+        title="Personalized AI Learning Plan"
+        description="Adaptive AI learning paths, AI Tutor guidance, AI Semester Progression Engine, and AI Student Journey Memory are scheduled for Phase II."
+        modules={[
+          "AI Semester Progression Engine",
+          "Personalized AI Learning",
+          "AI Tutor",
+          "AI Student Journey Memory",
+        ]}
+        backHref="/"
+      />
+    </main>
+  );
 }

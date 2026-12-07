@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Bell, Check, X } from "lucide-react";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { useSupabaseRealtime } from "@/hooks/use-supabase-realtime";
-import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { getStoredSession, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import type { AppNotification } from "@/lib/notifications";
 

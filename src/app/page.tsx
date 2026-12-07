@@ -7,12 +7,10 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ProfileWorkspace as ControlledProfileWorkspace, type Certification, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
 import { RoleDashboard } from "@/components/role-dashboards";
-import { LearningModule } from "@/components/learning-module";
 import { ApplicationsView } from "@/components/applications-view";
 import { StudentAssignmentPortal } from "@/components/assignment-portal";
-import { ReadinessSuite } from "@/components/readiness-suite";
+import { PhaseTwoGate } from "@/components/phase-two-gate";
 import { NotificationsPopover } from "@/components/notifications-popover";
-import { RealtimeDashboardSync } from "@/components/realtime-dashboard-sync";
 import { TeacherWorkspace, type TeacherView } from "@/components/teacher-workspace";
 import { AttendanceWorkspace } from "@/components/attendance-workspace";
 import { StudentAnalyticsWorkspace } from "@/components/student-analytics-workspace";
@@ -63,16 +61,17 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   view?: View;
+  phaseTwo?: boolean;
 };
 
 const roleItems: Record<Role, NavItem[]> = {
   Student: [
     { label: "Overview", icon: LayoutDashboard, view: "overview" },
     { label: "My profile", icon: UserRound, view: "profile" },
-    { label: "Learning plan", icon: BookOpen, view: "courses" },
+    { label: "Learning plan", icon: BookOpen, view: "courses", phaseTwo: true },
     { label: "Attendance", icon: CalendarDays, view: "attendance" },
     { label: "Student Analytics", icon: BarChart3, view: "student-analytics" },
-    { label: "Career readiness", icon: Target, view: "readiness" },
+    { label: "Career readiness", icon: Target, view: "readiness", phaseTwo: true },
     { label: "Applications", icon: BriefcaseBusiness, view: "applications" },
     { label: "Assignments", icon: ClipboardCheck, view: "student-assignments" },
   ],
@@ -236,13 +235,14 @@ function Sidebar({
 
         <nav className="mt-8 flex-1 space-y-1" aria-label="Primary navigation">
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Workspace</p>
-          {roleItems[role].map(({ label, icon: Icon, view }) => {
+          {roleItems[role].map(({ label, icon: Icon, view, phaseTwo }) => {
             const isActive = view === activeView;
             return (
               <button key={label} onClick={() => { if (view) { window.history.replaceState({}, "", `#${view}`); window.dispatchEvent(new Event("workspace-view-changed")); onNavigate(view); } }} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${isActive ? "bg-blue-500 text-white shadow-lg shadow-blue-950/25" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100"}`}>
                 <Icon className={`size-[18px] ${isActive ? "text-blue-100" : "text-slate-500 group-hover:text-slate-300"}`} />
                 <span>{label}</span>
-                {isActive && <span className="ml-auto size-1.5 rounded-full bg-white" />}
+                {phaseTwo && <span className="ml-auto rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">Phase II</span>}
+                {isActive && !phaseTwo && <span className="ml-auto size-1.5 rounded-full bg-white" />}
               </button>
             );
           })}
@@ -491,5 +491,5 @@ export default function Home() {
     setProfileErrors({});
     window.location.href = "/auth/login";
   };
-  return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace role={role === "Teacher" || role === "Recruiter" ? role : "Student"} values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <LearningModule initialLessonId={learningLessonId} /> : activeView === "readiness" ? <ReadinessSuite /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
+  return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace role={role === "Teacher" || role === "Recruiter" ? role : "Student"} values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <PhaseTwoGate title="Personalized AI Learning & AI Tutor" description="Adaptive learning paths, interactive AI Tutor guidance, and AI Student Journey Memory are scheduled for Phase II." modules={["AI Semester Progression Engine", "Personalized AI Learning", "AI Tutor", "AI Student Journey Memory"]} onBack={() => setActiveView("overview")} /> : activeView === "readiness" ? <PhaseTwoGate title="Career Readiness & Skill Gap Analysis" description="Skill Gap Analysis, Career Guidance, Project/Hackathon Recommender, Internship/Placement Recommendations, and Company Knowledge Base are scheduled for Phase II." modules={["Skill Gap Analysis", "Career Guidance", "Project/Hackathon Recommender", "Internship/Placement Recommendation", "Company Knowledge Base", "Student Growth Tracker"]} onBack={() => setActiveView("overview")} /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
 }
