@@ -1,20 +1,120 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, ChevronDown, ShieldCheck, UsersRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
-const roles = [
-  { name: "Student", description: "Access learning plans, academic records, and career readiness tools.", count: "8,429 users", color: "bg-blue-50 text-blue-600" },
-  { name: "Teacher", description: "Manage classes, assignments, resources, and student progress.", count: "268 users", color: "bg-violet-50 text-violet-600" },
-  { name: "Placement Officer", description: "Coordinate drives, student pools, and partner companies.", count: "24 users", color: "bg-amber-50 text-amber-600" },
-  { name: "Recruiter", description: "Search talent, manage open roles, and build campus pipelines.", count: "116 users", color: "bg-emerald-50 text-emerald-600" },
-  { name: "Admin", description: "Manage platform access, reporting, and system settings.", count: "7 users", color: "bg-slate-100 text-slate-700" },
-];
+import { toast } from "sonner";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import {
+  getAdminUsers,
+  refreshAdminUsers,
+  updateAdminUser,
+  type AdminRole,
+  type AdminUser,
+} from "@/lib/admin-user-store";
+import { hasSupabaseConfig } from "@/lib/supabase";
 
 export default function RoleManagementPage() {
-  const [selected, setSelected] = useState("Student");
-  const [saved, setSaved] = useState(false);
-  return <main className="min-h-screen bg-slate-50 px-5 py-7 md:px-10 md:py-10"><div className="mx-auto max-w-5xl"><Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900"><ArrowLeft className="size-4" /> Back to dashboard</Link><div className="mt-8 flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600"><ShieldCheck className="size-4" /> Access control</div><h1 className="text-3xl font-bold tracking-tight text-slate-950">Role management</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Review the five IntelliLearn roles and set the default workspace for your current session.</p></div><Button onClick={() => setSaved(true)} className="h-11 rounded-xl bg-blue-500 px-5 font-bold text-white hover:bg-blue-600"><Check className="size-4" /> Save role settings</Button></div>{saved && <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">Role settings saved for this session.</div>}<div className="mt-8 grid gap-6 lg:grid-cols-[1fr_280px]"><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="font-bold text-slate-900">Available roles</h2><p className="mt-1 text-xs text-slate-500">Select a role to preview permissions.</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">5 roles</span></div><div className="space-y-3">{roles.map((role) => <button key={role.name} onClick={() => { setSelected(role.name); setSaved(false); }} className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition ${selected === role.name ? "border-blue-300 bg-blue-50/60 ring-2 ring-blue-100" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"}`}><div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${role.color}`}><UsersRound className="size-5" /></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-bold text-slate-900">{role.name}</p><span className="text-xs font-medium text-slate-400">{role.count}</span></div><p className="mt-1 text-xs leading-5 text-slate-500">{role.description}</p></div><span className={`mt-1 flex size-5 shrink-0 items-center justify-center rounded-full border ${selected === role.name ? "border-blue-500 bg-blue-500 text-white" : "border-slate-300 text-transparent"}`}><Check className="size-3" /></span></button>)}</div></section><aside className="h-fit rounded-2xl bg-slate-950 p-6 text-white shadow-xl shadow-slate-200/50"><div className="flex items-center gap-2 text-blue-300"><ShieldCheck className="size-4" /><span className="text-xs font-bold uppercase tracking-[0.16em]">Current preview</span></div><p className="mt-8 text-3xl font-bold tracking-tight">{selected}</p><p className="mt-2 text-sm leading-6 text-slate-400">You are previewing the {selected.toLowerCase()} workspace. Navigation and insights will adapt to this role.</p><div className="mt-8 border-t border-slate-800 pt-5"><p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Permissions</p><div className="mt-4 space-y-3">{["View workspace", "Manage profile data", "Receive recommendations"].map((permission) => <div key={permission} className="flex items-center gap-2 text-sm text-slate-300"><Check className="size-4 text-emerald-400" /> {permission}</div>)}</div></div><button className="mt-7 flex w-full items-center justify-between rounded-xl border border-slate-700 px-3 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800">Change default workspace <ChevronDown className="size-4" /></button></aside></div></div></main>;
+  const [users, setUsers] = useState<AdminUser[]>(getAdminUsers);
+  const [loading, setLoading] = useState(hasSupabaseConfig);
+  const [updatingEmail, setUpdatingEmail] = useState("");
+
+  useEffect(() => {
+    void refreshAdminUsers()
+      .then(setUsers)
+      .catch((error) => toast.error(error instanceof Error ? error.message : "Unable to load users"))
+      .finally(() => setLoading(false));
+    const sync = () => setUsers(getAdminUsers());
+    window.addEventListener("admin-users-changed", sync);
+    return () => window.removeEventListener("admin-users-changed", sync);
+  }, []);
+
+  const handleUpdate = async (user: AdminUser, updates: Partial<Pick<AdminUser, "role" | "status">>) => {
+    setUpdatingEmail(user.email);
+    try {
+      await updateAdminUser(user.email, updates);
+      toast.success(`Updated ${user.name}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to update user");
+    } finally {
+      setUpdatingEmail("");
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-slate-50 px-5 py-7 md:px-10 md:py-10">
+      <div className="mx-auto max-w-5xl">
+        <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="size-4" /> Back to admin console
+        </Link>
+        <div className="mt-8">
+          <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600">
+            <ShieldCheck className="size-4" /> Access control
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950">Role management</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+            Manage user roles and account status directly in `public.users`.
+          </p>
+        </div>
+
+        <section className="mt-8 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm md:p-6">
+          {loading ? (
+            <p className="py-8 text-center text-sm text-slate-500">Loading users from Supabase…</p>
+          ) : users.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
+              No users found in `public.users` yet.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 text-xs font-bold uppercase tracking-wide text-slate-400">
+                    <th className="pb-3">Name</th>
+                    <th className="pb-3">Email</th>
+                    <th className="pb-3">Role</th>
+                    <th className="pb-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((user) => (
+                    <tr key={user.email} className="border-b border-slate-50 last:border-0">
+                      <td className="py-4 font-semibold text-slate-900">{user.name}</td>
+                      <td className="py-4 text-slate-500">{user.email}</td>
+                      <td className="py-4">
+                        <select
+                          aria-label={`Role for ${user.name}`}
+                          value={user.role}
+                          disabled={updatingEmail === user.email}
+                          onChange={(e) => void handleUpdate(user, { role: e.target.value as AdminRole })}
+                          className="h-10 rounded-xl border border-slate-200 px-3 text-sm"
+                        >
+                          <option>Student</option>
+                          <option>Teacher</option>
+                          <option>Placement Officer</option>
+                          <option>Recruiter</option>
+                          <option>Admin</option>
+                        </select>
+                      </td>
+                      <td className="py-4">
+                        <select
+                          aria-label={`Status for ${user.name}`}
+                          value={user.status}
+                          disabled={updatingEmail === user.email}
+                          onChange={(e) => void handleUpdate(user, { status: e.target.value as AdminUser["status"] })}
+                          className="h-10 rounded-xl border border-slate-200 px-3 text-sm"
+                        >
+                          <option>Active</option>
+                          <option>Pending</option>
+                          <option>Suspended</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
 }

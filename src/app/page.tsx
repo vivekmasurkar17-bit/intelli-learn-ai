@@ -457,11 +457,10 @@ export default function Home() {
     setProfileSaving(true);
     window.localStorage.setItem("intellilearn-profile", JSON.stringify(profile));
 
-    if (hasSupabaseConfig) {
-      const semesterNumber = Number(profile.semester.replace(/\\D/g, "")) || null;
+    if (hasSupabaseConfig && session) {
+      const semesterNumber = Number(profile.semester.replace(/\D/g, "")) || null;
       try {
-        const profileFilter = session ? `id=eq.${encodeURIComponent(session.user.id)}` : `email=eq.${encodeURIComponent(profile.email)}`;
-        await supabaseRequest(`profiles?${profileFilter}`, {
+        await supabaseRequest(`profiles?id=eq.${encodeURIComponent(session.user.id)}`, {
           method: "PATCH",
           headers: { Prefer: "return=minimal" },
           body: JSON.stringify({
@@ -479,10 +478,13 @@ export default function Home() {
             updated_at: new Date().toISOString(),
           }),
         });
-      } catch {
-        // The local save remains available when a configured Supabase project rejects the request.
+        toast.success("Profile saved to Supabase");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to save profile to Supabase");
       }
       await profileQuery.refresh();
+    } else {
+      toast.success("Profile saved locally");
     }
 
     setProfileSaving(false);

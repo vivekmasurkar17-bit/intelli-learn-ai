@@ -1,26 +1,266 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { toast } from "sonner";
-import { Activity, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, Download, Search, ShieldCheck, UsersRound, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useState } from "react";
+import { Activity, BarChart3, BriefcaseBusiness, Building2, CheckCircle2, Search, ShieldCheck, UsersRound } from "lucide-react";
+import { useSupabaseQuery } from "@/hooks/use-supabase-query";
+import { hasSupabaseConfig } from "@/lib/supabase";
 
 const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
-type Partner = { name: string; industry: string; status: string; tier: string; hires: number; hr: string; email: string; phone: string };
-type Drive = { company: string; role: string; ctc: string; status: string; applicants: number; logo: string; branches?: string; date?: string; mode?: string };
-type Applicant = { name: string; cgpa: string; branch: string; email: string; status: "Pending" | "Approved" | "Rejected" };
-const initialPartners: Partner[] = [{ name: "Vertex Labs", industry: "Technology", status: "Active", tier: "Tier-1 Dream", hires: 48, hr: "Priya Nair", email: "priya@vertexlabs.com", phone: "+91 98765 43210" }, { name: "Northstar AI", industry: "Artificial Intelligence", status: "Active", tier: "Tier-1 Dream", hires: 32, hr: "Arjun Mehta", email: "arjun@northstar.ai", phone: "+91 98111 22334" }, { name: "TechCorp", industry: "Enterprise Software", status: "MOU Expiring", tier: "Regular", hires: 26, hr: "Maya Shah", email: "maya@techcorp.com", phone: "+91 98222 44556" }, { name: "CloudScale", industry: "Cloud Infrastructure", status: "Pending", tier: "Regular", hires: 12, hr: "Devika Rao", email: "devika@cloudscale.io", phone: "+91 98333 66778" }];
-const initialDrives: Drive[] = [{ company: "Vertex Labs", role: "Software Engineer", ctc: "₹18 LPA", status: "Applications open", applicants: 128, logo: "VL" }, { company: "Northstar AI", role: "ML Associate", ctc: "₹14 LPA", status: "Shortlisting", applicants: 64, logo: "NA" }, { company: "Kite Financial", role: "Data Analyst", ctc: "₹11 LPA", status: "Upcoming", applicants: 91, logo: "KF" }];
-const initialApplicants: Applicant[] = [{ name: "Ananya Mehta", cgpa: "9.1", branch: "Computer Science", email: "ananya.mehta@university.edu", status: "Pending" }, { name: "Kabir Nair", cgpa: "8.8", branch: "Information Science", email: "kabir.nair@university.edu", status: "Pending" }, { name: "Rhea Kapoor", cgpa: "8.5", branch: "Electronics", email: "rhea.kapoor@university.edu", status: "Pending" }];
-function Metric({ label, value, detail, icon: Icon, tone }: { label: string; value: string; detail: string; icon: typeof Activity; tone: string }) { return <div className={card}><span className={`flex size-10 items-center justify-center rounded-xl ${tone}`}><Icon className="size-5" /></span><p className="mt-5 text-2xl font-bold text-slate-950">{value}</p><p className="mt-1 text-sm font-semibold text-slate-600">{label}</p><p className="mt-2 text-xs font-medium text-emerald-600">{detail}</p></div>; }
-function Title({ title, caption }: { title: string; caption: string }) { return <div><h2 className="text-base font-bold text-slate-900">{title}</h2><p className="mt-1 text-sm text-slate-500">{caption}</p></div>; }
-function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) { return <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true"><div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl md:p-8"><div className="flex items-start justify-between gap-4"><h2 className="text-xl font-bold text-slate-900">{title}</h2><button aria-label="Close dialog" onClick={onClose} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100"><X className="size-5" /></button></div>{children}</div></div>; }
-function Field({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) { return <label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">{label}</span><input type={type} value={value} onChange={(event) => onChange(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>; }
-function PartnerModals({ partner, onClose, onSave, onSchedule }: { partner: Partner; onClose: () => void; onSave: (partner: Partner) => void; onSchedule: (drive: Drive) => void }) { const [mode, setMode] = useState<"mou" | "schedule" | "edit">("mou"); const [draft, setDraft] = useState(partner); const [role, setRole] = useState("Software Engineer"); const [branches, setBranches] = useState("Computer Science, Information Science"); const [cgpa, setCgpa] = useState("7.5"); const [date, setDate] = useState("2025-05-15"); const [driveMode, setDriveMode] = useState("On-Campus"); const [ctc, setCtc] = useState("₹12 LPA"); const set = (key: keyof Partner) => (value: string) => setDraft((current) => ({ ...current, [key]: value })); const submitDrive = (event: FormEvent) => { event.preventDefault(); onSchedule({ company: partner.name, role, ctc, status: "Upcoming", applicants: 0, logo: partner.name.slice(0, 2).toUpperCase(), branches, date, mode: driveMode }); toast.success(`Drive scheduled with ${partner.name}`); onClose(); }; const savePartner = (event: FormEvent) => { event.preventDefault(); onSave({ ...draft, hires: Number(draft.hires) || partner.hires }); toast.success("Partner profile updated successfully"); onClose(); }; if (mode === "mou") return <Modal title={`${partner.name} · Memorandum of Understanding`} onClose={onClose}><div className="mt-6 space-y-4"><div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-bold text-slate-400">Document title</p><p className="mt-1 text-sm font-bold">${partner.name} University Partnership Agreement</p></div><div className="grid gap-4 sm:grid-cols-3"><div><p className="text-xs text-slate-400">MOU status</p><p className="mt-1 text-sm font-bold text-emerald-700">{partner.status}</p></div><div><p className="text-xs text-slate-400">Start date</p><p className="mt-1 text-sm font-semibold">01 Aug 2024</p></div><div><p className="text-xs text-slate-400">Expiry date</p><p className="mt-1 text-sm font-semibold">31 Jul 2026</p></div></div><div><p className="text-xs font-bold text-slate-500">Terms & renewal clauses</p><p className="mt-2 text-sm leading-6 text-slate-600">The partner will participate in campus recruitment, share role requirements at least 30 days before a drive, and review this agreement annually. Renewal requires written confirmation from both parties.</p></div><div className="flex flex-wrap justify-end gap-3"><Button variant="outline" onClick={() => { const blob = new Blob([`${partner.name} University Partnership Agreement\nStatus: ${partner.status}\nStart: 01 Aug 2024\nExpiry: 31 Jul 2026\nTerms: Annual renewal and campus hiring partnership.`], { type: "application/pdf" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `${partner.name}-mou.pdf`; link.click(); URL.revokeObjectURL(url); toast.success("MOU document downloaded"); }} className="rounded-xl"><Download className="size-4" /> Download PDF</Button><Button onClick={() => setMode("edit")} className="rounded-xl bg-blue-500 text-white">Edit partner</Button></div></div></Modal>;
-  if (mode === "schedule") return <Modal title={`Schedule drive · ${partner.name}`} onClose={onClose}><form onSubmit={submitDrive} className="mt-6 space-y-4"><div className="grid gap-4 sm:grid-cols-2"><Field label="Role offered" value={role} onChange={setRole} /><Field label="Target branches / departments" value={branches} onChange={setBranches} /><Field label="Minimum CGPA requirement" value={cgpa} onChange={setCgpa} /><Field label="Drive date" type="date" value={date} onChange={setDate} /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">Mode</span><select value={driveMode} onChange={(event) => setDriveMode(event.target.value)} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"><option>On-Campus</option><option>Virtual</option></select></label><Field label="CTC offer package" value={ctc} onChange={setCtc} /></div><Button type="submit" className="mt-3 w-full rounded-xl bg-blue-500 font-bold text-white">Confirm & Schedule Drive</Button></form></Modal>;
-  return <Modal title={`Edit partner profile · ${partner.name}`} onClose={onClose}><form onSubmit={savePartner} className="mt-6 space-y-4"><div className="grid gap-4 sm:grid-cols-2"><Field label="Company name" value={draft.name} onChange={set("name")} /><Field label="Industry sector" value={draft.industry} onChange={set("industry")} /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">Tier classification</span><select value={draft.tier} onChange={(event) => setDraft({ ...draft, tier: event.target.value })} className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"><option>Tier-1 Dream</option><option>Tier-2</option><option>Regular</option></select></label><Field label="HR contact name" value={draft.hr} onChange={set("hr")} /><Field label="HR email" type="email" value={draft.email} onChange={set("email")} /><Field label="Phone number" value={draft.phone} onChange={set("phone")} /></div><Button type="submit" className="mt-3 w-full rounded-xl bg-blue-500 font-bold text-white">Save Changes</Button></form></Modal>; }
-function PartnerCompanies({ partners, onUpdate, onSchedule }: { partners: Partner[]; onUpdate: (partner: Partner) => void; onSchedule: (drive: Drive) => void }) { const [query, setQuery] = useState(""); const [selected, setSelected] = useState<{ partner: Partner; mode: "mou" | "schedule" | "edit" } | null>(null); const filtered = useMemo(() => partners.filter((partner) => `${partner.name} ${partner.industry}`.toLowerCase().includes(query.toLowerCase())), [partners, query]); return <div className="space-y-6"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><Title title="Partner companies" caption="Manage corporate relationships, hiring history, and employer readiness." /><label className="relative"><Search className="absolute left-3 top-3 size-4 text-slate-400" /><input aria-label="Search partner companies" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search companies or industries" className="h-10 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-sm md:w-72" /></label></div><div className="grid gap-4 sm:grid-cols-3"><Metric label="Active corporate partners" value="48 Companies" detail="12 new this year" icon={Building2} tone="bg-blue-50 text-blue-600" /><Metric label="Average CTC package" value="₹12.4 LPA" detail="+8.5% year over year" icon={BarChart3} tone="bg-violet-50 text-violet-600" /><Metric label="Pending MOUs / renewals" value="5 Pending" detail="3 renewals due this month" icon={Activity} tone="bg-amber-50 text-amber-600" /></div><div className="grid gap-4 md:grid-cols-2">{filtered.map((partner) => <article key={partner.name} className="rounded-2xl border border-slate-200 p-5"><div className="flex items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-sm font-bold text-blue-700">{partner.name.slice(0, 2).toUpperCase()}</span><div><h3 className="text-sm font-bold">{partner.name}</h3><p className="mt-1 text-xs text-slate-500">{partner.industry}</p></div></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{partner.status}</span></div><div className="mt-5 grid grid-cols-2 gap-3 text-xs"><div><p className="text-slate-400">Tier</p><p className="mt-1 font-bold">{partner.tier}</p></div><div><p className="text-slate-400">Total hires</p><p className="mt-1 font-bold">{partner.hires}</p></div></div><p className="mt-4 border-t border-slate-100 pt-4 text-xs text-slate-500"><b>HR:</b> {partner.hr} · {partner.email}</p><div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => setSelected({ partner, mode: "mou" })} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">View MOU</button><button type="button" onClick={() => setSelected({ partner, mode: "schedule" })} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">Schedule Drive</button><button type="button" onClick={() => setSelected({ partner, mode: "edit" })} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">Edit Partner Profile</button></div></article>)}</div>{selected && <PartnerModals partner={selected.partner} onClose={() => setSelected(null)} onSave={onUpdate} onSchedule={onSchedule} />}</div>; }
 
-export function PlacementOfficerDashboard() { const [section, setSection] = useState("placement-drives"); const [partners, setPartners] = useState(initialPartners); const [driveList, setDriveList] = useState(initialDrives); const [drive, setDrive] = useState<Drive | null>(null); const [applicantState, setApplicantState] = useState<Record<string, Applicant[]>>({}); useEffect(() => { const sync = () => { const hash = window.location.hash.slice(1); if (hash.startsWith("placement-")) setSection(hash); }; sync(); window.addEventListener("workspace-view-changed", sync); return () => window.removeEventListener("workspace-view-changed", sync); }, []); const items = [{ key: "placement-students", label: "Student pool", icon: UsersRound }, { key: "placement-drives", label: "Placement drives", icon: BriefcaseBusiness }, { key: "placement-readiness", label: "Readiness insights", icon: BarChart3 }, { key: "placement-companies", label: "Partner companies", icon: Building2 }]; const closeDrive = (apps: Applicant[]) => { if (drive) setApplicantState((state) => ({ ...state, [drive.company]: apps })); setDrive(null); }; return <div className="space-y-6 pb-10"><div><p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-600">Placement operations</p><h1 className="text-2xl font-bold tracking-tight text-slate-950">Placement Officer workspace</h1><p className="mt-2 text-sm text-slate-500">Coordinate hiring drives, verify student eligibility, and measure placement outcomes.</p></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Overall placement rate" value="78.4%" detail="+6.2% this season" icon={BarChart3} tone="bg-blue-50 text-blue-600" /><Metric label="Active hiring drives" value={String(driveList.length)} detail="Applications tracked" icon={BriefcaseBusiness} tone="bg-violet-50 text-violet-600" /><Metric label="Partner companies" value={String(partners.length)} detail="Employer accounts" icon={Building2} tone="bg-amber-50 text-amber-600" /><Metric label="Eligible students" value="1,284" detail="78% of graduating batch" icon={UsersRound} tone="bg-emerald-50 text-emerald-600" /></div><div className="grid gap-6 lg:grid-cols-[240px_1fr]"><nav className={`${card} h-fit space-y-1`}>{items.map(({ key, label, icon: Icon }) => <button type="button" key={key} onClick={() => { window.history.replaceState({}, "", `#${key}`); setSection(key); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${section === key ? "bg-blue-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}><Icon className="size-4" />{label}</button>)}</nav><section className={card}>{section === "placement-companies" && <PartnerCompanies partners={partners} onUpdate={(partner) => setPartners((items) => items.map((item) => item.name === partner.name ? partner : item))} onSchedule={(newDrive) => setDriveList((items) => [newDrive, ...items])} />}{section === "placement-drives" && <><Title title="Placement drives" caption="Ongoing and upcoming campus opportunities." /><div className="mt-6 space-y-3">{driveList.map((item) => <div key={`${item.company}-${item.role}`} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 p-4"><span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700">{item.logo}</span><div className="min-w-[170px] flex-1"><p className="text-sm font-bold">{item.company}</p><p className="mt-1 text-xs text-slate-500">{item.role} · {item.ctc} · {item.applicants} applicants</p></div><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{item.status}</span><Button onClick={() => setDrive(item)} variant="outline" className="rounded-lg border-slate-200 text-xs font-bold">Manage</Button></div>)}</div></>}{section === "placement-students" && <Title title="Student pool" caption="Search registered students by eligibility and verification status." />}{section === "placement-readiness" && <Title title="Readiness insights" caption="Batch AI readiness, weak skill areas, and recommended preparation." />}</section></div>{drive && <DriveModal drive={drive} initialStatus={applicantState[drive.company] ?? initialApplicants} onClose={closeDrive} />}</div>; }
-function DriveModal({ drive, initialStatus, onClose }: { drive: Drive; initialStatus: Applicant[]; onClose: (apps: Applicant[]) => void }) { const [apps, setApps] = useState(initialStatus); const update = (name: string, status: Applicant["status"]) => { setApps((items) => items.map((item) => item.name === name ? { ...item, status } : item)); toast.success(status === "Approved" ? "Student registration approved successfully" : status === "Rejected" ? "Student registration rejected" : "Candidate decision reset to pending"); }; return <Modal title={`${drive.company} · ${drive.role}`} onClose={() => onClose(apps)}><div className="mt-6 space-y-3">{apps.map((app) => <div key={app.name} className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3"><div className="flex-1 text-sm font-semibold">{app.name} · {app.cgpa} CGPA</div>{app.status !== "Pending" ? <><span className={`rounded-full px-2 py-1 text-xs font-bold ${app.status === "Approved" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{app.status}</span><button onClick={() => update(app.name, "Pending")} className="text-xs font-bold text-blue-600">Change decision</button></> : <><button onClick={() => update(app.name, "Approved")} className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">Approve</button><button onClick={() => update(app.name, "Rejected")} className="rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-red-700">Reject</button></>}</div>)}<div className="flex justify-end"><Button onClick={() => onClose(apps)} className="rounded-xl bg-blue-500 text-white">Done</Button></div></div></Modal>; }
-export function AdminConsole() { return <div className="space-y-6"><Title title="Admin Console" caption="Manage platform access, settings, and audit history." /><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Metric label="Total users" value="8,837" detail="+14.2% this month" icon={UsersRound} tone="bg-blue-50 text-blue-600" /><Metric label="Role distribution" value="4 roles" detail="Students · teachers · recruiters · officers" icon={ShieldCheck} tone="bg-violet-50 text-violet-600" /><Metric label="System logs" value="12,482" detail="Last 30 days" icon={Activity} tone="bg-amber-50 text-amber-600" /><Metric label="Platform status" value="100%" detail="All services operational" icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" /></div></div>; }
+type StudentProfileRow = {
+  id: string;
+  user_id: string;
+  roll_number: string | null;
+  academic_year: string | null;
+  current_semester: number | null;
+  cgpa: number | null;
+  attendance_percentage: number | null;
+  skills: string[] | null;
+};
+
+type UserRow = {
+  id: string;
+  full_name: string | null;
+  name: string | null;
+  email: string;
+  department: string | null;
+  role: string;
+};
+
+type PredictionRow = {
+  id: string;
+  student_id: string;
+  predicted_sgpa: number | null;
+  predicted_percentage: number | null;
+  risk_level: string;
+};
+
+type WeakAreaRow = {
+  id: string;
+  student_id: string;
+  topic: string;
+  severity: string;
+  current_score: number | null;
+  target_score: number | null;
+};
+
+function Metric({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+  icon: typeof Activity;
+  tone: string;
+}) {
+  return (
+    <div className={card}>
+      <span className={`flex size-10 items-center justify-center rounded-xl ${tone}`}>
+        <Icon className="size-5" />
+      </span>
+      <p className="mt-5 text-2xl font-bold text-slate-950">{value}</p>
+      <p className="mt-1 text-sm font-semibold text-slate-600">{label}</p>
+      <p className="mt-2 text-xs font-medium text-emerald-600">{detail}</p>
+    </div>
+  );
+}
+
+function Title({ title, caption }: { title: string; caption: string }) {
+  return (
+    <div>
+      <h2 className="text-base font-bold text-slate-900">{title}</h2>
+      <p className="mt-1 text-sm text-slate-500">{caption}</p>
+    </div>
+  );
+}
+
+export function PlacementOfficerDashboard() {
+  const [section, setSection] = useState("placement-students");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const sync = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash.startsWith("placement-")) setSection(hash);
+    };
+    sync();
+    window.addEventListener("workspace-view-changed", sync);
+    return () => window.removeEventListener("workspace-view-changed", sync);
+  }, []);
+
+  const profilesQuery = useSupabaseQuery<StudentProfileRow[]>("student_profiles?select=*&order=cgpa.desc.nullslast", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
+  const usersQuery = useSupabaseQuery<UserRow[]>("users?role=eq.student&select=id,full_name,name,email,department,role", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
+  const predictionsQuery = useSupabaseQuery<PredictionRow[]>("performance_predictions?select=*&order=predicted_at.desc", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
+  const weakAreasQuery = useSupabaseQuery<WeakAreaRow[]>("weak_areas?select=*&order=detected_at.desc", [], { enabled: hasSupabaseConfig, intervalMs: 15000 });
+
+  const userMap = useMemo(() => new Map(usersQuery.data.map((u) => [u.id, u])), [usersQuery.data]);
+  const predictionMap = useMemo(() => {
+    const map = new Map<string, PredictionRow>();
+    for (const p of predictionsQuery.data) {
+      if (!map.has(p.student_id)) map.set(p.student_id, p);
+    }
+    return map;
+  }, [predictionsQuery.data]);
+
+  const students = useMemo(() => {
+    return profilesQuery.data
+      .map((sp) => {
+        const u = userMap.get(sp.user_id);
+        const pred = predictionMap.get(sp.user_id);
+        return {
+          id: sp.id,
+          userId: sp.user_id,
+          name: u?.full_name || u?.name || u?.email || sp.roll_number || "Student",
+          email: u?.email ?? "",
+          department: u?.department ?? "Unassigned",
+          rollNumber: sp.roll_number ?? "—",
+          cgpa: sp.cgpa ?? 0,
+          attendance: sp.attendance_percentage ?? 0,
+          riskLevel: pred?.risk_level ?? "low",
+          predictedSgpa: pred?.predicted_sgpa,
+        };
+      })
+      .filter((s) => `${s.name} ${s.rollNumber} ${s.department}`.toLowerCase().includes(search.toLowerCase()));
+  }, [profilesQuery.data, userMap, predictionMap, search]);
+
+  const eligibleCount = students.filter((s) => s.cgpa >= 7).length;
+  const atRiskCount = predictionsQuery.data.filter((p) => p.risk_level !== "low").length;
+
+  const items = [
+    { key: "placement-students", label: "Student pool", icon: UsersRound },
+    { key: "placement-readiness", label: "Readiness insights", icon: BarChart3 },
+    { key: "placement-drives", label: "Placement drives", icon: BriefcaseBusiness },
+    { key: "placement-companies", label: "Partner companies", icon: Building2 },
+  ];
+
+  return (
+    <div className="space-y-6 pb-10">
+      <div>
+        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-600">Placement operations</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950">Placement Officer workspace</h1>
+        <p className="mt-2 text-sm text-slate-500">Live student academic profiles, performance predictions, and weak-area readiness.</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Student Profiles" value={String(profilesQuery.data.length)} detail="Live student_profiles" icon={UsersRound} tone="bg-blue-50 text-blue-600" />
+        <Metric label="Eligible (CGPA >= 7.0)" value={String(eligibleCount)} detail="Verified academic records" icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" />
+        <Metric label="At-Risk Predictions" value={String(atRiskCount)} detail="From performance_predictions" icon={Activity} tone="bg-amber-50 text-amber-600" />
+        <Metric label="Weak Areas Flagged" value={String(weakAreasQuery.data.length)} detail="From weak_areas" icon={BarChart3} tone="bg-violet-50 text-violet-600" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        <nav className={`${card} h-fit space-y-1`}>
+          {items.map(({ key, label, icon: Icon }) => (
+            <button
+              type="button"
+              key={key}
+              onClick={() => {
+                window.history.replaceState({}, "", `#${key}`);
+                setSection(key);
+              }}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold ${section === key ? "bg-blue-500 text-white" : "text-slate-600 hover:bg-slate-50"}`}
+            >
+              <Icon className="size-4" />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <section className={card}>
+          {section === "placement-students" && (
+            <>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <Title title="Student pool" caption="Live student academic profiles permitted by RLS." />
+                <label className="relative">
+                  <Search className="absolute left-3 top-3 size-4 text-slate-400" />
+                  <input aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or roll no." className="h-10 rounded-xl border border-slate-200 pl-9 pr-3 text-sm outline-none focus:border-blue-400" />
+                </label>
+              </div>
+              {profilesQuery.loading ? (
+                <p className="mt-6 text-sm text-slate-500">Loading student profiles…</p>
+              ) : students.length === 0 ? (
+                <p className="mt-6 rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                  No student academic records found yet.
+                </p>
+              ) : (
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <th className="pb-3">Name</th><th className="pb-3">Roll No</th><th className="pb-3">Department</th><th className="pb-3">CGPA</th><th className="pb-3">Attendance</th><th className="pb-3">Risk</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {students.map((s) => (
+                        <tr key={s.id} className="border-b border-slate-50 last:border-0">
+                          <td className="py-3 font-bold text-slate-900">{s.name}</td>
+                          <td className="py-3 text-slate-600">{s.rollNumber}</td>
+                          <td className="py-3 text-slate-600">{s.department}</td>
+                          <td className="py-3 font-bold text-slate-800">{s.cgpa || "—"}</td>
+                          <td className="py-3 text-slate-600">{s.attendance ? `${s.attendance}%` : "—"}</td>
+                          <td className="py-3">
+                            <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${s.riskLevel === "low" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                              {s.riskLevel === "low" ? "On Track" : "At Risk"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+
+          {section === "placement-readiness" && (
+            <>
+              <Title title="Readiness & Weak Area Insights" caption="Live weak areas detected across student academic records." />
+              {weakAreasQuery.data.length === 0 ? (
+                <p className="mt-6 rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                  No weak area records detected yet.
+                </p>
+              ) : (
+                <div className="mt-5 space-y-2.5">
+                  {weakAreasQuery.data.slice(0, 12).map((w) => (
+                    <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 p-3 text-xs">
+                      <div>
+                        <p className="font-bold text-slate-900">{w.topic}</p>
+                        <p className="mt-0.5 text-slate-500">Score: {w.current_score ?? 0}% / Target: {w.target_score ?? 60}%</p>
+                      </div>
+                      <span className="rounded-full bg-amber-50 px-2.5 py-1 font-bold uppercase text-amber-700">{w.severity}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          {(section === "placement-drives" || section === "placement-companies") && (
+            <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
+              <p className="text-sm font-bold text-slate-800">Coming in Phase II</p>
+              <p className="mt-2 text-xs text-slate-500">
+                Placement drives & Partner company knowledge base are scheduled for Phase II.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function AdminConsole() {
+  return (
+    <div className="space-y-6">
+      <Title title="Admin Console" caption="Manage platform access, settings, and live user accounts." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="RBAC Roles" value="5" detail="Student · Teacher · Officer · Recruiter · Admin" icon={ShieldCheck} tone="bg-violet-50 text-violet-600" />
+        <Metric label="Platform status" value="Operational" detail="Stage I Active" icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" />
+      </div>
+    </div>
+  );
+}
