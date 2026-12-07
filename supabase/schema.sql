@@ -319,14 +319,14 @@ create table if not exists public.course_progress (
 );
 
 -- SECURITY DEFINER helper to avoid RLS infinite recursion on users/profiles
-create or replace function public.current_user_role()
+    create or replace function public.current_user_role()
 returns public.app_role language sql stable security definer set search_path = public as $$
   select coalesce(
-    (select role from public.users where id = auth.uid()),
-    (select role from public.profiles where id = auth.uid()),
-    'student'::public.app_role
-  )
-$$;
+    (select role::text from public.users where id = auth.uid()),
+    (select role::text from public.profiles where id = auth.uid()),
+    'student'
+  )::public.app_role
+  $$;
 
 -- Auth signup trigger: automatically create matching rows in public.users & public.profiles
 create or replace function public.handle_new_user()

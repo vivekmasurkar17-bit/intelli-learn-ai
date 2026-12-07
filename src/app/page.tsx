@@ -18,7 +18,7 @@ import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { useSupabaseRealtime, type RealtimeTable } from "@/hooks/use-supabase-realtime";
 import { clearStoredSession, getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest, type SupabaseSession } from "@/lib/supabase";
 import { getSelectedLesson } from "@/lib/learning-paths";
-import { getCurrentUser, getInitials, resetClientSession } from "@/lib/current-user";
+import { getCurrentUser, getInitials, getRoleHomePath, isRouteAllowedForRole, resetClientSession, toDisplayRole } from "@/lib/current-user";
 import {
   Activity,
   ArrowUpRight,
@@ -171,11 +171,7 @@ type ProfileValues = typeof profileDefaults;
 type DbProfile = { id: string; full_name: string; email: string; role: string | null; department: string | null; academic_year: string | null; current_semester: number | null; cgpa: number | null; skills: string[] | null; interests: string[] | null; career_goals: string | null; resume_url: string | null; github_url: string | null; leetcode_url: string | null };
 
 function roleFromValue(value: unknown): Role {
-  if (value === "teacher" || value === "Teacher") return "Teacher";
-  if (value === "placement_officer" || value === "Placement Officer") return "Placement Officer";
-  if (value === "recruiter" || value === "Recruiter") return "Recruiter";
-  if (value === "admin" || value === "Admin") return "Admin";
-  return "Student";
+  return toDisplayRole(value);
 }
 
 function displayName(profile: ProfileValues) {
@@ -327,6 +323,7 @@ export default function Home() {
   const [session, setSession] = useState<SupabaseSession | null>(null);
   const [demoRole, setDemoRole] = useState<string | null>(null);
   const [clientReady, setClientReady] = useState(false);
+  const [authResolved, setAuthResolved] = useState(false);
   useEffect(() => {
     const syncSelectedLesson = () => setLearningLessonId(getSelectedLesson());
     syncSelectedLesson();
@@ -354,12 +351,22 @@ export default function Home() {
     const storedDemoRole = getDemoRole();
     const path = window.location.pathname;
     const hasSession = Boolean(currentUser || storedSession || storedDemoRole);
-    if (!hasSession) { window.location.replace("/auth/login"); return; }
+    if (!hasSession) {
+      window.location.replace("/auth/login");
+      return;
+    }
     const activeRole = roleFromValue(currentUser?.role ?? storedSession?.user.user_metadata?.role ?? storedDemoRole);
-    const rolePath = activeRole === "Admin" ? "/admin#admin-users" : activeRole === "Teacher" ? "/teacher#overview" : activeRole === "Recruiter" ? "/recruiter#overview" : activeRole === "Placement Officer" ? "/placement#overview" : "/student#overview";
-    if (path === "/") { window.location.replace(rolePath); return; }
-    const allowed = activeRole === "Admin" ? path === "/admin" : activeRole === "Teacher" ? path === "/teacher" : activeRole === "Recruiter" ? path === "/recruiter" : activeRole === "Placement Officer" ? path === "/placement" || path === "/placement-officer" : path === "/student";
-    if (!allowed) window.location.replace(rolePath);
+    const rolePath = getRoleHomePath(activeRole, activeRole === "Admin" ? "#admin-users" : "#overview");
+    if (path === "/") {
+      window.location.replace(rolePath);
+      return;
+    }
+    if (!isRouteAllowedForRole(path, activeRole)) {
+      window.location.replace(rolePath);
+      return;
+    }
+    setRole(activeRole);
+    setAuthResolved(true);
   }, []);
 
   useEffect(() => {
@@ -489,7 +496,18 @@ export default function Home() {
     setCertifications([]);
     setProfileSaved(false);
     setProfileErrors({});
+    toast.success("Signed out successfully");
     window.location.href = "/auth/login";
   };
+  if (!authResolved) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+          <span className="size-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+          <span className="text-sm font-semibold text-slate-700">Verifying workspace session…</span>
+        </div>
+      </div>
+    );
+  }
   return <div className="flex h-screen overflow-hidden bg-slate-50"><Sidebar role={role} activeView={activeView} onNavigate={(view) => { setActiveView(view); setSidebarOpen(false); }} displayName={currentDisplayName} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} /><div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]"><Topbar role={role} onMenu={() => setSidebarOpen(true)} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLogout={handleLogout} /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1440px] px-5 py-7 md:px-8 md:py-9">{activeView === "overview" ? <RoleDashboard role={role} displayName={currentDisplayName} onProfile={() => setActiveView("profile")} onLearning={(lessonId) => { setLearningLessonId(lessonId ?? "complexity"); setActiveView("courses"); }} /> : activeView === "profile" ? <ControlledProfileWorkspace role={role === "Teacher" || role === "Recruiter" ? role : "Student"} values={profile} certifications={certifications} onChange={handleProfileChange} onSave={handleSaveProfile} onAddCertification={handleAddCertification} saved={profileSaved} saving={profileSaving} errors={profileErrors} /> : activeView === "courses" ? <PhaseTwoGate title="Personalized AI Learning & AI Tutor" description="Adaptive learning paths, interactive AI Tutor guidance, and AI Student Journey Memory are scheduled for Phase II." modules={["AI Semester Progression Engine", "Personalized AI Learning", "AI Tutor", "AI Student Journey Memory"]} onBack={() => setActiveView("overview")} /> : activeView === "readiness" ? <PhaseTwoGate title="Career Readiness & Skill Gap Analysis" description="Skill Gap Analysis, Career Guidance, Project/Hackathon Recommender, Internship/Placement Recommendations, and Company Knowledge Base are scheduled for Phase II." modules={["Skill Gap Analysis", "Career Guidance", "Project/Hackathon Recommender", "Internship/Placement Recommendation", "Company Knowledge Base", "Student Growth Tracker"]} onBack={() => setActiveView("overview")} /> : activeView === "applications" ? <ApplicationsView /> : <TeacherWorkspace view={activeView} />}</div></main></div></div>;
 }

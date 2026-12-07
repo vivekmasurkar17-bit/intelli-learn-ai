@@ -92,7 +92,16 @@ export async function supabaseAuthRequest<T>(path: string, body: Record<string, 
 }
 
 export async function supabaseSignUp(input: AuthInput) {
-  return supabaseAuthRequest<SupabaseAuthResponse>("signup", { email: input.email, password: input.password, data: { full_name: input.fullName, role: input.role, department: input.department } });
+  return supabaseAuthRequest<SupabaseAuthResponse>("signup", {
+    email: input.email,
+    password: input.password,
+    data: {
+      name: input.fullName,
+      full_name: input.fullName,
+      role: input.role,
+      department: input.department,
+    },
+  });
 }
 
 export async function supabaseSignIn(input: AuthInput) {
