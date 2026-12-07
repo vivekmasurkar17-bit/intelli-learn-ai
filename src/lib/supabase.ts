@@ -16,10 +16,23 @@ type SupabaseAuthResponse = Partial<SupabaseSession> & { user: SupabaseUser; ses
 
 export type AuthInput = { email: string; password: string; fullName?: string; role?: string; department?: string };
 
+function isValidHttpUrl(value: string): boolean {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+const rawSupabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").trim();
+const rawSupabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").trim();
+
 export const supabaseConfig = {
-  url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://bbdewwszdbrygkxqwdff.supabase.co",
-  anonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  profileId: process.env.NEXT_PUBLIC_SUPABASE_PROFILE_ID ?? "",
+  url: isValidHttpUrl(rawSupabaseUrl) ? rawSupabaseUrl.replace(/\/$/, "") : "",
+  anonKey: rawSupabaseAnonKey,
+  profileId: (process.env.NEXT_PUBLIC_SUPABASE_PROFILE_ID ?? "").trim(),
 };
 
 export const hasSupabaseConfig = Boolean(supabaseConfig.url && supabaseConfig.anonKey);
@@ -36,6 +49,7 @@ export function getStoredSession(): SupabaseSession | null {
 }
 
 export function storeSession(session: SupabaseSession) {
+  if (typeof window === "undefined") return;
   window.localStorage.removeItem(demoRoleKey);
   document.cookie = `${demoCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
   window.localStorage.setItem(sessionKey, JSON.stringify(session));
@@ -44,6 +58,7 @@ export function storeSession(session: SupabaseSession) {
 }
 
 export function clearStoredSession() {
+  if (typeof window === "undefined") return;
   window.localStorage.removeItem(sessionKey);
   window.localStorage.removeItem(demoRoleKey);
   document.cookie = `${accessCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
@@ -57,6 +72,7 @@ export function getDemoRole() {
 }
 
 export function storeDemoRole(role: string) {
+  if (typeof window === "undefined") return;
   window.localStorage.removeItem(sessionKey);
   document.cookie = `${accessCookieKey}=; Max-Age=0; Path=/; SameSite=Lax`;
   window.localStorage.setItem(demoRoleKey, role);
@@ -93,7 +109,14 @@ export async function supabaseRequest<T>(path: string, options: RequestInit = {}
   const response = await fetch(`${supabaseConfig.url}/rest/v1/${path}`, { ...options, headers: { apikey: supabaseConfig.anonKey, Authorization: `Bearer ${accessToken ?? session?.access_token ?? supabaseConfig.anonKey}`, "Content-Type": "application/json", ...(options.headers ?? {}) } });
   if (!response.ok) {
     const responseBody = await response.text().catch(() => "");
-    throw new Error(`Supabase request failed with status ${response.status}: ${responseBody}`);
+    let detail = responseBody;
+    try {
+      const parsed = JSON.parse(responseBody) as { message?: string; hint?: string; details?: string; code?: string };
+      detail = parsed.message ?? parsed.details ?? parsed.hint ?? responseBody;
+    } catch {
+      // Keep plain-text response body when not JSON.
+    }
+    throw new Error(`Supabase request failed (${response.status}): ${detail || response.statusText}`);
   }
   if (response.status === 204) return undefined as T;
   const responseText = await response.text();
