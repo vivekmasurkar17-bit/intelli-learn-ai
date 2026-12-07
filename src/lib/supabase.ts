@@ -91,8 +91,16 @@ export async function supabaseAuthRequest<T>(path: string, body: Record<string, 
   return (responseText ? JSON.parse(responseText) : {}) as T;
 }
 
+export function getSiteOrigin(): string {
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return window.location.origin;
+  }
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/$/, "") || "http://localhost:3000";
+}
+
 export async function supabaseSignUp(input: AuthInput) {
-  return supabaseAuthRequest<SupabaseAuthResponse>("signup", {
+  const emailRedirectTo = `${getSiteOrigin()}/auth/login`;
+  return supabaseAuthRequest<SupabaseAuthResponse>(`signup?redirect_to=${encodeURIComponent(emailRedirectTo)}`, {
     email: input.email,
     password: input.password,
     data: {
@@ -100,6 +108,9 @@ export async function supabaseSignUp(input: AuthInput) {
       full_name: input.fullName,
       role: input.role,
       department: input.department,
+    },
+    options: {
+      emailRedirectTo,
     },
   });
 }
@@ -109,7 +120,11 @@ export async function supabaseSignIn(input: AuthInput) {
 }
 
 export async function supabaseResetPassword(email: string) {
-  return supabaseAuthRequest<{ message?: string }>("recover", { email });
+  const redirectTo = `${getSiteOrigin()}/auth/login`;
+  return supabaseAuthRequest<{ message?: string }>(`recover?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    email,
+    redirectTo,
+  });
 }
 
 export async function supabaseRequest<T>(path: string, options: RequestInit = {}, accessToken?: string): Promise<T> {
