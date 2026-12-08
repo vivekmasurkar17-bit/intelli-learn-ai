@@ -6,7 +6,7 @@ import { BookOpen, CheckCircle2, GraduationCap, Plus, Save, ShieldCheck, Trash2,
 import { Button } from "@/components/ui/button";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
 import { getDemoRole, getStoredSession, hasSupabaseConfig, supabaseRequest } from "@/lib/supabase";
-import { getCurrentUser, type CurrentUser } from "@/lib/current-user";
+import { getCurrentUser, splitFullName, type CurrentUser } from "@/lib/current-user";
 
 export type ProfileRole = "Student" | "Teacher" | "Recruiter" | "Placement Officer" | "Admin";
 export type ProfileValues = { firstName: string; lastName: string; email: string; department: string; year: string; semester: string; cgpa: string; skills: string; interests: string; goals: string; resume: string; github: string; leetcode: string; designation: string; employeeId: string; subjectsTaught: string; officeHours: string; contactEmail: string; companyName: string; jobTitle: string; industrySector: string; workEmail: string; officeLocation: string; hiringPreferences: string; adminId: string; accessLevel: string; securityClearance: string; emergencyContact: string };
@@ -41,7 +41,7 @@ type AcademicRecordRow = {
 type FieldName = keyof ProfileValues;
 type Props = { role: ProfileRole; values: ProfileValues; certifications: Certification[]; onChange: (field: FieldName, value: string) => void; onSave: () => void; onAddCertification: (certification: Omit<Certification, "id">) => void; saved: boolean; saving: boolean; errors?: Partial<Record<FieldName, boolean>> };
 
-function Field({ label, name, value, onChange, type = "text", error = false }: { label: string; name: FieldName; value: string; onChange: Props["onChange"]; type?: string; error?: boolean }) {
+function Field({ label, name, value, onChange, type = "text", placeholder, error = false }: { label: string; name: FieldName; value: string; onChange: Props["onChange"]; type?: string; placeholder?: string; error?: boolean }) {
   return (
     <label className="block">
       <span className={`mb-2 block text-xs font-bold ${error ? "text-red-600" : "text-slate-600"}`}>
@@ -50,6 +50,7 @@ function Field({ label, name, value, onChange, type = "text", error = false }: {
       <input
         type={type}
         value={value}
+        placeholder={placeholder}
         aria-invalid={error || undefined}
         onChange={(event) => onChange(name, event.target.value)}
         className={`h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-slate-800 outline-none focus:ring-4 ${error ? "border-red-400 focus:ring-red-50" : "border-slate-200 focus:border-blue-400 focus:ring-blue-50"}`}
@@ -404,9 +405,9 @@ export function ProfileWorkspace({ role: providedRole, values, certifications, o
 
   useEffect(() => {
     if (!currentUser) return;
-    const [firstName, ...lastNameParts] = (currentUser.full_name || currentUser.name).trim().split(/\s+/);
+    const { firstName, lastName } = splitFullName(currentUser.full_name || currentUser.name);
     onChange("firstName", firstName || values.firstName);
-    onChange("lastName", lastNameParts.join(" ") || values.lastName);
+    onChange("lastName", lastName || "");
     onChange("email", currentUser.email);
   }, [currentUser]);
 
@@ -482,10 +483,10 @@ export function ProfileWorkspace({ role: providedRole, values, certifications, o
           {teacher && (
             <Section title="Teaching details" caption="Help students understand your availability.">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Faculty designation" name="designation" value={values.designation} onChange={onChange} />
-                <Field label="Employee ID" name="employeeId" value={values.employeeId} onChange={onChange} />
-                <Field label="Subjects taught" name="subjectsTaught" value={values.subjectsTaught} onChange={onChange} />
-                <Field label="Office hours" name="officeHours" value={values.officeHours} onChange={onChange} />
+                <Field label="Faculty designation" name="designation" value={values.designation} onChange={onChange} placeholder="e.g. Assistant Professor" />
+                <Field label="Employee ID" name="employeeId" value={values.employeeId} onChange={onChange} placeholder="e.g. FAC-2048" />
+                <Field label="Subjects taught" name="subjectsTaught" value={values.subjectsTaught} onChange={onChange} placeholder="e.g. Data Structures, Machine Learning" />
+                <Field label="Office hours" name="officeHours" value={values.officeHours} onChange={onChange} placeholder="e.g. Monday–Friday, 2:00–4:00 PM" />
               </div>
             </Section>
           )}
@@ -498,10 +499,6 @@ export function ProfileWorkspace({ role: providedRole, values, certifications, o
                 <h2 className="text-sm font-bold">{values.firstName} {values.lastName}</h2>
                 <p className="text-xs text-slate-500">{role} account</p>
               </div>
-            </div>
-            <div className="mt-5 border-t border-slate-100 pt-5">
-              <p className="text-xs font-semibold text-slate-600">Profile strength</p>
-              <p className="mt-2 text-2xl font-bold text-blue-600">{Math.min(100, 82 + certifications.length * 3)}%</p>
             </div>
           </section>
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">

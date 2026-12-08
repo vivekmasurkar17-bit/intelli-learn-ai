@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ProfileWorkspace as ControlledProfileWorkspace, type Certification, type ProfileValues as ControlledProfileValues } from "@/components/profile-workspace";
@@ -138,9 +137,9 @@ const recentActivity = [
 
 const profileDefaults = {
   firstName: "Aarav",
-  lastName: "Sharma",
+  lastName: "",
   email: "aarav.sharma@university.edu",
-  department: "Computer Science & Engineering",
+  department: "",
   year: "3rd Year",
   semester: "Semester 6",
   cgpa: "8.74",
@@ -150,11 +149,11 @@ const profileDefaults = {
   resume: "https://drive.google.com/aarav-resume",
   github: "github.com/aarav-sharma",
   leetcode: "leetcode.com/aaravcodes",
-  designation: "Assistant Professor",
-  employeeId: "FAC-2048",
-  subjectsTaught: "Data Structures, Machine Learning",
-  officeHours: "Monday–Friday, 2:00–4:00 PM",
-  contactEmail: "faculty@university.edu",
+  designation: "",
+  employeeId: "",
+  subjectsTaught: "",
+  officeHours: "",
+  contactEmail: "",
   companyName: "Northstar AI",
   jobTitle: "Talent Acquisition Partner",
   industrySector: "Technology",
@@ -295,16 +294,6 @@ function Overview({ role, onProfile }: { role: Role; onProfile: () => void }) {
   </div>;
 }
 
-function Field({ label, name, register, type = "text", placeholder }: { label: string; name: keyof ProfileValues; register: ReturnType<typeof useForm<ProfileValues>>["register"]; type?: string; placeholder?: string }) {
-  return <label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">{label}</span><input type={type} placeholder={placeholder} {...register(name)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label>;
-}
-
-function ProfileWorkspace() {
-  const [saved, setSaved] = useState(false);
-  const { register, handleSubmit } = useForm<ProfileValues>({ defaultValues: profileDefaults });
-  const onSubmit = () => { setSaved(true); window.setTimeout(() => setSaved(false), 2800); };
-  return <div className="space-y-6 pb-10"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><div className="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-600"><UserRound className="size-3.5" /> Student profile</div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Profile management</h1><p className="mt-1.5 text-sm text-slate-500">Keep your academic identity current so IntelliLearn can personalize your next step.</p></div><div className="flex items-center gap-3"><span className="hidden text-xs font-medium text-slate-400 sm:block">Last saved 2 minutes ago</span><Button onClick={handleSubmit(onSubmit)} className="h-10 rounded-xl bg-blue-500 px-4 text-sm font-semibold text-white hover:bg-blue-600"><Save className="size-4" /> Save changes</Button></div></div>{saved && <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"><CheckCircle2 className="size-4" /> Your profile changes have been saved successfully.</div>}<form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 xl:grid-cols-[1fr_330px]"><div className="space-y-6"><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-6 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600"><UserRound className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">Personal details</h2><p className="text-xs text-slate-500">Your core profile information.</p></div></div><div className="grid gap-4 sm:grid-cols-2"><Field label="First name" name="firstName" register={register} /><Field label="Last name" name="lastName" register={register} /><Field label="University email" name="email" register={register} type="email" /><Field label="Department" name="department" register={register} /></div></section><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-6 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><GraduationCap className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">Academic record</h2><p className="text-xs text-slate-500">Help us understand your current progress.</p></div></div><div className="grid gap-4 sm:grid-cols-3"><Field label="Academic year" name="year" register={register} /><Field label="Current semester" name="semester" register={register} /><Field label="CGPA" name="cgpa" register={register} /></div></section><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6"><div className="mb-6 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Target className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">Your direction</h2><p className="text-xs text-slate-500">Shape the recommendations you receive.</p></div></div><div className="space-y-4"><Field label="Skills" name="skills" register={register} /><Field label="Interests" name="interests" register={register} /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">Career goal</span><textarea {...register("goals")} rows={3} className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label></div></section></div><div className="space-y-6"><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30"><div className="flex items-center gap-3"><div className="flex size-11 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">AS</div><div><h2 className="text-sm font-bold text-slate-900">Aarav Sharma</h2><p className="mt-0.5 text-xs text-slate-500">Student · Class of 2026</p></div></div><div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-2 flex items-center justify-between text-xs"><span className="font-semibold text-slate-600">Profile strength</span><span className="font-bold text-blue-600">82%</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-[82%] rounded-full bg-blue-500" /></div><p className="mt-3 text-xs leading-relaxed text-slate-500">Add a certification and one project to reach an excellent profile.</p></div></section><section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30"><div className="mb-5 flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><ExternalLink className="size-5" /></div><div><h2 className="text-base font-bold text-slate-900">External profiles</h2><p className="text-xs text-slate-500">Let opportunities find you.</p></div></div><div className="space-y-4"><Field label="Resume URL" name="resume" register={register} type="url" /><div className="relative"><Github className="absolute left-3.5 top-[34px] size-4 text-slate-400" /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">GitHub</span><input {...register("github")} className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label></div><div className="relative"><Code2 className="absolute left-3.5 top-[34px] size-4 text-slate-400" /><label className="block"><span className="mb-2 block text-xs font-bold text-slate-600">LeetCode</span><input {...register("leetcode")} className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-50" /></label></div></div></section><button type="button" className="flex w-full items-center justify-between rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-4 text-left transition hover:border-blue-300 hover:bg-blue-50"><span className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm"><Plus className="size-4" /></span><span><span className="block text-sm font-bold text-slate-700">Add certifications</span><span className="mt-0.5 block text-xs text-slate-500">Showcase what you’ve earned.</span></span></span><ArrowUpRight className="size-4 text-slate-400" /></button></div></form></div>;
-}
 
 export default function Home() {
   useSupabaseRealtime(["assignments", "assignment_submissions", "targeted_materials", "note_requests", "notifications"].map((table) => ({ table: table as RealtimeTable })), (table, payload) => {

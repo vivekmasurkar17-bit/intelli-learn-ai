@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { AlertTriangle, BarChart3, CheckCircle2, RefreshCw, Search, Sparkles, UsersRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSupabaseQuery } from "@/hooks/use-supabase-query";
-import { supabaseConfig, hasSupabaseConfig, getStoredSession } from "@/lib/supabase";
+import { hasSupabaseConfig, getStoredSession } from "@/lib/supabase";
 import { getCurrentUser } from "@/lib/current-user";
 import { analyzeStudentPerformance, DEFAULT_TARGET_THRESHOLD } from "@/lib/performance-engine";
 
@@ -252,7 +252,7 @@ export function StudentAnalyticsWorkspace({ teacherScoped = false }: { teacherSc
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
             <h2 className="text-base font-bold text-slate-900">Student records</h2>
-            <p className="mt-1 text-sm text-slate-500">{filtered.length} record{filtered.length === 1 ? "" : "s"} shown from `student_analytics`.</p>
+            <p className="mt-1 text-sm text-slate-500">{filtered.length} student record{filtered.length === 1 ? "" : "s"} found.</p>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             <label className="relative">
@@ -303,7 +303,6 @@ export function StudentAnalyticsWorkspace({ teacherScoped = false }: { teacherSc
           {!query.loading && !filtered.length && <p className="p-8 text-center text-sm text-slate-500">No student academic records found yet.</p>}
         </div>
       </section>
-      <p className="text-xs text-slate-400">Connected to {supabaseConfig.url ? new URL(supabaseConfig.url).host : "Supabase"} · public.student_analytics</p>
     </div>
   );
 }
