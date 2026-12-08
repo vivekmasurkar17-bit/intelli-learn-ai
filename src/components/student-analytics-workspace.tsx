@@ -44,12 +44,16 @@ const performanceStatus = (record: StudentAnalyticsRecord) => {
 
 export function StudentAnalyticsWorkspace({ teacherScoped = false }: { teacherScoped?: boolean }) {
   const session = getStoredSession();
+  const currentUser = getCurrentUser();
   const metadata = session?.user.user_metadata ?? {};
   const assignedSubjects = [metadata.subject_name, metadata.subjectName, metadata.subject, metadata.subjects_taught, metadata.subjectsTaught, metadata.assigned_subjects]
     .flatMap((value) => (Array.isArray(value) ? value.map(String) : typeof value === "string" ? value.split(",") : []))
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
   const assignedDepartment = String(metadata.department ?? getCurrentUser()?.department ?? "").trim().toLowerCase();
+
+  // Student (non-teacher-scoped) views must expose only the current student's own records.
+  const currentStudentKey = (currentUser?.name || currentUser?.full_name || session?.user.email || String(metadata.full_name ?? "")).trim().toLowerCase();
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All departments");
@@ -61,19 +65,25 @@ export function StudentAnalyticsWorkspace({ teacherScoped = false }: { teacherSc
     intervalMs: 15000,
   });
   const academicRecordsQuery = useSupabaseQuery<DbAcademicRecord[]>(
-    session?.user.id ? `academic_records?student_id=eq.${encodeURIComponent(session.user.id)}&select=*` : "academic_records?select=*&limit=200",
+    session?.user.id ? `academic_records?student_id=eq.${encodeURIComponent(session.user.id)}&select=*` : "",
     [],
-    { enabled: hasSupabaseConfig, intervalMs: 15000 },
+    { enabled: Boolean(session?.user.id) && hasSupabaseConfig, intervalMs: 15000 },
   );
 
   const allRecords = query.data;
+  const ownRecords = teacherScoped
+    ? allRecords
+    : allRecords.filter((record) => {
+        if (!currentStudentKey) return false;
+        return String(record.student_name ?? "").trim().toLowerCase() === currentStudentKey;
+      });
   const scopedRecords = teacherScoped
-    ? allRecords.filter(
+    ? ownRecords.filter(
         (record) =>
           assignedSubjects.some((subject) => record.subject_name?.trim().toLowerCase() === subject) ||
           (Boolean(assignedDepartment) && record.department?.trim().toLowerCase() === assignedDepartment),
       )
-    : allRecords;
+    : ownRecords;
   const records = teacherScoped && allRecords.length && scopedRecords.length === 0 ? allRecords : scopedRecords;
   const departments = [...new Set(records.map((record) => record.department).filter(Boolean))].sort();
   const semesters = [...new Set(records.map((record) => String(record.semester)).filter(Boolean))].sort();

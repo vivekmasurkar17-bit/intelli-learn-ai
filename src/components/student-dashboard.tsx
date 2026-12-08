@@ -470,6 +470,21 @@ const studentName = typeof rawName === "string" && rawName.trim() ? rawName : se
   );
 }
 
+export function StudentStudyMaterials() {
+  return (
+    <div className="space-y-6 pb-10">
+      <div>
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600">
+          <BookOpen className="size-4" /> Student library
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 md:text-3xl">Study Materials</h1>
+        <p className="mt-2 text-sm text-slate-500">Read-only lecture notes, videos, and reference links shared directly by your teachers.</p>
+      </div>
+      <PerformanceAndMentorship />
+    </div>
+  );
+}
+
 export function StudentDashboard({
   onProfile,
   onLearning,
