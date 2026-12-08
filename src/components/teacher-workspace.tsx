@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { getCurrentUser } from "@/lib/current-user";
 import { RecruiterDashboard, type RecruiterView } from "@/components/recruiter-dashboard";
 import { PlacementOfficerDashboard } from "@/components/operations-dashboards";
 import { AdminConsoleInteractive } from "@/components/admin-console";
@@ -20,20 +21,11 @@ export type TeacherView = "student-assignments" | "student-analytics" | "teacher
 
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
 
-const classes = [
-  { code: "CS-101", name: "Introduction to Computer Science", students: 42, schedule: "Mon & Wed · 9:00 AM", room: "Lab 2A", color: "bg-blue-500" },
-  { code: "CS-201", name: "Data Structures", students: 38, schedule: "Tue & Thu · 11:00 AM", room: "Room 304", color: "bg-violet-500" },
-  { code: "CS-302", name: "Database Systems", students: 31, schedule: "Mon & Fri · 2:00 PM", room: "Room 208", color: "bg-amber-500" },
-  { code: "AI-201", name: "Machine Learning Foundations", students: 27, schedule: "Wed & Fri · 4:00 PM", room: "AI Studio", color: "bg-emerald-500" },
-];
+const classes: { code: string; name: string; students: number; schedule: string; room: string; color: string }[] = [];
 
 type Assignment = { id: number; title: string; course: string; due: string; submissions: number; pending: number };
 
-const initialAssignments: Assignment[] = [
-  { id: 1, title: "Graph traversal problem set", course: "Data Structures", due: "Due tomorrow", submissions: 26, pending: 12 },
-  { id: 2, title: "SQL joins and normalization", course: "Database Systems", due: "Due Friday", submissions: 19, pending: 8 },
-  { id: 3, title: "Model evaluation reflection", course: "Machine Learning Foundations", due: "Due 24 Apr", submissions: 18, pending: 8 },
-];
+const initialAssignments: Assignment[] = [];
 
 function Header({ eyebrow, title, caption, icon: Icon }: { eyebrow: string; title: string; caption: string; icon: typeof BookOpen }) {
   return <div><p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-600"><Icon className="size-4" /> {eyebrow}</p><h1 className="text-2xl font-bold tracking-tight text-slate-950 md:text-3xl">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{caption}</p></div>;
@@ -62,7 +54,7 @@ function AssignmentsView() {
 
 function ProgressView() {
   const [selectedClass, setSelectedClass] = useState("Data Structures");
-  const students = [{ name: "Meera Joshi", score: 94, attendance: 96, readiness: "Interview ready" }, { name: "Rohan Verma", score: 78, attendance: 74, readiness: "Needs support" }, { name: "Ishita Rao", score: 89, attendance: 88, readiness: "Building momentum" }, { name: "Kabir Nair", score: 92, attendance: 93, readiness: "Interview ready" }];
+  const students: { name: string; score: number; attendance: number; readiness: string }[] = [];
   return <div className="space-y-6 pb-10"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><Header eyebrow="Faculty analytics" title="Student progress" caption="Understand cohort momentum, attendance trends, and individual readiness." icon={BarChart3} /><label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm"><span className="text-xs font-bold text-slate-500">Class</span><select aria-label="Progress class" value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)} className="bg-transparent text-sm font-bold text-slate-800 outline-none"><option>Data Structures</option><option>Database Systems</option><option>Machine Learning Foundations</option></select></label></div><div className="grid gap-4 sm:grid-cols-3"><div className={cardClass}><p className="text-xs font-bold uppercase tracking-wide text-slate-400">Class average</p><p className="mt-3 text-2xl font-bold text-slate-950">88%</p><p className="mt-1 text-xs font-semibold text-emerald-600">+4% this month</p></div><div className={cardClass}><p className="text-xs font-bold uppercase tracking-wide text-slate-400">Attendance</p><p className="mt-3 text-2xl font-bold text-slate-950">91.4%</p><p className="mt-1 text-xs font-semibold text-emerald-600">Above department average</p></div><div className={cardClass}><p className="text-xs font-bold uppercase tracking-wide text-slate-400">Ready for review</p><p className="mt-3 text-2xl font-bold text-slate-950">24</p><p className="mt-1 text-xs font-semibold text-amber-600">3 need support</p></div></div><div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]"><section className={cardClass}><div><h2 className="text-base font-bold text-slate-900">Attendance trend</h2><p className="mt-1 text-sm text-slate-500">Weekly attendance for {selectedClass}.</p></div><div className="mt-7 flex h-44 items-end justify-between gap-3">{[{ label: "W1", value: 86 }, { label: "W2", value: 90 }, { label: "W3", value: 88 }, { label: "W4", value: 94 }, { label: "W5", value: 91 }, { label: "W6", value: 96 }].map((week) => <div key={week.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] font-bold text-slate-400">{week.value}%</span><div className="w-full rounded-t-lg bg-blue-500" style={{ height: `${week.value}%` }} /><span className="text-[10px] font-bold text-slate-400">{week.label}</span></div>)}</div></section><section className={cardClass}><div><h2 className="text-base font-bold text-slate-900">Individual readiness</h2><p className="mt-1 text-sm text-slate-500">Use current signals to decide who needs your next check-in.</p></div><div className="mt-5 overflow-x-auto"><table className="w-full min-w-[540px] text-left text-sm"><thead><tr className="border-b border-slate-100 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400"><th className="pb-3">Student</th><th className="pb-3">Score</th><th className="pb-3">Attendance</th><th className="pb-3">Readiness</th></tr></thead><tbody>{students.map((student) => <tr key={student.name} className="border-b border-slate-50 last:border-0"><td className="py-4 font-semibold text-slate-800">{student.name}</td><td className="py-4 font-bold text-slate-700">{student.score}%</td><td className="py-4 text-slate-600">{student.attendance}%</td><td className="py-4"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${student.readiness === "Interview ready" ? "bg-emerald-50 text-emerald-700" : student.readiness === "Needs support" ? "bg-amber-50 text-amber-700" : "bg-blue-50 text-blue-700"}`}>{student.readiness}</span></td></tr>)}</tbody></table></div></section></div></div>;
 }
 
@@ -75,13 +67,13 @@ function PerformanceHub() {
   const [url, setUrl] = useState("");
   const [type, setType] = useState<MentorshipMaterial["type"]>("Note");
   const [requests, setRequests] = useState<MaterialRequest[]>(getRequests);
-  const students = ["Aarav Sharma", "Ishita Rao", "Rohan Verma", "Kabir Nair"];
+  const students: string[] = [];
   const average = (subject: string) => subjectMarks.find((mark) => mark.subject === subject)?.classAverage ?? 0;
-  const filteredMarks = subjectMarks.filter((mark) => subjectFilter === "All subjects" || mark.subject === subjectFilter).filter((mark) => studentFilter === "All students" || (studentFilter === "Aarav Sharma" && mark.subject !== "Web Engineering"));
+  const filteredMarks = subjectMarks.filter((mark) => subjectFilter === "All subjects" || mark.subject === subjectFilter);
   const sendMaterial = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!target || !title.trim() || !url.trim()) return;
-    saveMaterial({ id: `material-${Date.now()}`, student: target.student, subject: target.subject, title: title.trim(), type, url: url.trim(), sender: "Dr. Meera Iyer", createdAt: "Just now" });
+    saveMaterial({ id: `material-${Date.now()}`, student: target.student, subject: target.subject, title: title.trim(), type, url: url.trim(), sender: getCurrentUser()?.name ?? "Teacher", createdAt: "Just now" });
     toast.success(`Material sent to ${target.student}`);
     setTarget(null); setTitle(""); setUrl("");
   };
@@ -92,7 +84,7 @@ function PerformanceHub() {
 
 function ResourcesView() {
   const [files, setFiles] = useState<File[]>([]);
-  const [links, setLinks] = useState<string[]>(["MDN JavaScript reference", "SQL practice workbook"]);
+  const [links, setLinks] = useState<string[]>([]);
   const [linkTitle, setLinkTitle] = useState("");
   const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) setFiles((current) => [...current, ...Array.from(event.target.files ?? [])]);

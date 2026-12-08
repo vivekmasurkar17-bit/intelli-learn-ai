@@ -12,14 +12,7 @@ import { saveMaterial, type MentorshipMaterial } from "@/lib/mentorship-store";
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/30 md:p-6";
 type Filter = "All Students" | "Needs Focus (<50%)" | "Average (50-75%)" | "Top Scorers (>75%)";
 type Row = { id: string; name: string; email: string; subject: string; mark: number };
-const allRows: Row[] = [
-  { id: "aarav-dsa", name: "Aarav Sharma", email: "aarav@university.edu · Roll 24CS001", subject: "Data Structures", mark: 46 },
-  { id: "ishita-ml", name: "Ishita Rao", email: "ishita@university.edu · Roll 24CS014", subject: "Machine Learning", mark: 84 },
-  { id: "rohan-db", name: "Rohan Verma", email: "rohan@university.edu · Roll 24CS022", subject: "Database Systems", mark: 58 },
-  { id: "kabir-web", name: "Kabir Nair", email: "kabir@university.edu · Roll 24CS031", subject: "Web Technology", mark: 76 },
-  { id: "meera-db", name: "Meera Joshi", email: "meera@university.edu · Roll 24CS009", subject: "Database Systems", mark: 42 },
-  { id: "rhea-dsa", name: "Rhea Kapoor", email: "rhea@university.edu · Roll 24CS041", subject: "Data Structures", mark: 68 },
-];
+const allRows: Row[] = [];
 
 function getAssignedSubjects() {
   const user = getCurrentUser();
@@ -32,7 +25,6 @@ function getAssignedSubjects() {
   const currentUserSubjects = user ? (user as { subjectsTaught?: string }).subjectsTaught : undefined;
   const raw = profileSubjects || metadata.subjectsTaught || metadata.subjects_taught || (Array.isArray(metadata.subjects) ? metadata.subjects.join(",") : metadata.subjects) || currentUserSubjects;
   if (raw) return raw.split(",").map((subject) => subject.trim()).filter(Boolean);
-  if (user?.name === "Dr. Meera Iyer") return ["Data Structures", "Machine Learning"];
   return [];
 }
 

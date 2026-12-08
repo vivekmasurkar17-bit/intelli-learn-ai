@@ -484,7 +484,7 @@ export function ProfileWorkspace({ role: providedRole, values, certifications, o
             <Section title="Teaching details" caption="Help students understand your availability.">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Faculty designation" name="designation" value={values.designation} onChange={onChange} placeholder="e.g. Assistant Professor" />
-                <Field label="Employee ID" name="employeeId" value={values.employeeId} onChange={onChange} placeholder="e.g. FAC-2048" />
+                <Field label="Employee ID" name="employeeId" value={values.employeeId} onChange={onChange} placeholder="e.g. EMP-0001" />
                 <Field label="Subjects taught" name="subjectsTaught" value={values.subjectsTaught} onChange={onChange} placeholder="e.g. Data Structures, Machine Learning" />
                 <Field label="Office hours" name="officeHours" value={values.officeHours} onChange={onChange} placeholder="e.g. Monday–Friday, 2:00–4:00 PM" />
               </div>

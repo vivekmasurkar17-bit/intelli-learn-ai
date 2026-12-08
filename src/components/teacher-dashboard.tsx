@@ -14,19 +14,10 @@ type AttendanceStudent = {
   status: "On track" | "Needs attention";
 };
 
-const attendanceStudents: AttendanceStudent[] = [
-  { name: "Meera Joshi", className: "Data Structures", attendance: "96%", status: "On track" },
-  { name: "Rohan Verma", className: "Database Systems", attendance: "74%", status: "Needs attention" },
-  { name: "Ishita Rao", className: "Machine Learning", attendance: "88%", status: "On track" },
-];
+const attendanceStudents: AttendanceStudent[] = [];
 
-const gradingItems = ["SQL joins and normalization", "React state patterns", "ML model evaluation"];
-const subjects = [
-  { name: "Data Structures", progress: 78, color: "bg-blue-500" },
-  { name: "Database Systems", progress: 64, color: "bg-violet-500" },
-  { name: "Machine Learning", progress: 51, color: "bg-amber-500" },
-  { name: "Web Engineering", progress: 86, color: "bg-emerald-500" },
-];
+const gradingItems: string[] = [];
+const subjects: { name: string; progress: number; color: string }[] = [];
 
 function StatCard({ label, value, detail, icon: Icon, tone = "blue" }: { label: string; value: string; detail: string; icon: typeof BookOpen; tone?: "blue" | "violet" | "amber" | "emerald" }) {
   const tones = {

@@ -12,12 +12,7 @@ export type ApplicationRecord = { id: string; company_name: string; position_tit
 
 type ApplicationDraft = { companyName: string; positionTitle: string; applicationType: string; submittedAt: string };
 
-const fallbackApplications: ApplicationRecord[] = [
-  { id: "vertex-labs", company_name: "Vertex Labs", position_title: "Software Engineer Intern", status: "Under Review", submitted_at: "2025-04-08", application_type: "Internship" },
-  { id: "northstar-ai", company_name: "Northstar AI", position_title: "Machine Learning Associate", status: "Interview Scheduled", submitted_at: "2025-04-02", application_type: "Job" },
-  { id: "kite-financial", company_name: "Kite Financial", position_title: "Data Analyst", status: "Shortlisted", submitted_at: "2025-03-28", application_type: "Placement" },
-  { id: "orbit-systems", company_name: "Orbit Systems", position_title: "Frontend Developer", status: "Rejected", submitted_at: "2025-03-16", application_type: "Job" },
-];
+const fallbackApplications: ApplicationRecord[] = [];
 
 const statusStyles: Record<ApplicationStatus, string> = {
   "Under Review": "bg-blue-50 text-blue-700",
